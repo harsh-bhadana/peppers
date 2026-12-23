@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import {
@@ -16,12 +16,50 @@ import {
   Phone,
   X,
   MessageSquare,
-  Sparkles
+  Sparkles,
+  Loader2,
+  Info,
 } from "lucide-react";
+import { useDelivery, type OrderStage } from "../context/DeliveryContext";
+import type { CartItem } from "../context/CartContext";
 
-type OrderStage = "confirmed" | "preparing" | "rider_assigned" | "out_for_delivery" | "delivered";
+type ActiveOrderStage = Exclude<OrderStage, null>;
 
-const MOCK_ORDER = {
+interface OrderData {
+  orderId: string;
+  items: CartItem[];
+  subtotal: number;
+  tax: number;
+  deliveryFee: number;
+  total: number;
+  mode: "delivery" | "pickup";
+  customer: {
+    name: string;
+    phone: string;
+    email?: string;
+  };
+  address?: {
+    street: string;
+    apartment: string;
+    landmark?: string;
+    city: string;
+    state: string;
+    pincode: string;
+  } | null;
+  pickupOutpost?: {
+    id: string;
+    name: string;
+    address: string;
+  } | null;
+  pickupTime?: string | null;
+  payment: {
+    method: string;
+    status: string;
+  };
+  createdAt: string;
+}
+
+const MOCK_ORDER: OrderData = {
   orderId: "PEP-2026-9481",
   items: [
     {
@@ -74,13 +112,55 @@ const MOCK_ORDER = {
     method: "upi",
     status: "Paid"
   },
-  createdAt: new Date().toISOString()
+  createdAt: "2026-12-23T00:00:00.000Z"
 };
+
+const STAGE_IDS: ActiveOrderStage[] = [
+  "confirmed",
+  "preparing",
+  "rider_assigned",
+  "out_for_delivery",
+  "delivered",
+];
+
+let cachedRawOrder: string | null | undefined;
+let cachedParsedOrder: { order: OrderData; isDemo: boolean } = { order: MOCK_ORDER, isDemo: true };
+
+function getOrderSnapshot(): { order: OrderData; isDemo: boolean } {
+  if (typeof window === "undefined") {
+    return { order: MOCK_ORDER, isDemo: true };
+  }
+  try {
+    const raw = window.localStorage.getItem("peppers-active-order");
+    if (raw === cachedRawOrder) return cachedParsedOrder;
+    cachedRawOrder = raw;
+    if (!raw) {
+      cachedParsedOrder = { order: MOCK_ORDER, isDemo: true };
+      return cachedParsedOrder;
+    }
+    cachedParsedOrder = { order: JSON.parse(raw) as OrderData, isDemo: false };
+    return cachedParsedOrder;
+  } catch (e) {
+    console.error("Error parsing active order", e);
+    return { order: MOCK_ORDER, isDemo: true };
+  }
+}
+
+const SERVER_ORDER_SNAPSHOT = { order: MOCK_ORDER, isDemo: true };
+const emptySubscribe = () => () => {};
 
 export default function OrderTrackerPage() {
   const router = useRouter();
-  const [orderData, setOrderData] = useState<any>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const { orderStage, setOrderStage } = useDelivery();
+  const isHydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const { order: orderData, isDemo } = useSyncExternalStore(
+    emptySubscribe,
+    getOrderSnapshot,
+    () => SERVER_ORDER_SNAPSHOT
+  );
+
+  const initialStageIndex = orderStage ? Math.max(0, STAGE_IDS.indexOf(orderStage)) : 0;
+  const [currentIndex, setCurrentIndex] = useState(initialStageIndex);
 
   // Review Modal States
   const [showReviewModal, setShowReviewModal] = useState(false);
@@ -93,42 +173,27 @@ export default function OrderTrackerPage() {
 
   const tags = ["Piping Hot", "Amazing Crust", "Fast Delivery", "Epic Taste", "Kind Rider", "Generous Toppings"];
 
-  // Load order data on mount
-  useEffect(() => {
-    const saved = localStorage.getItem("peppers-active-order");
-    if (saved) {
-      try {
-        setOrderData(JSON.parse(saved));
-      } catch (e) {
-        console.error("Error parsing active order", e);
-        setOrderData(MOCK_ORDER);
-      }
-    } else {
-      setOrderData(MOCK_ORDER);
-    }
-  }, []);
-
-  const orderMode = orderData?.mode || "delivery";
+  const orderMode = orderData.mode || "delivery";
   const isDelivery = orderMode === "delivery";
 
   // Dynamic Stages
   const stages = [
     {
-      id: "confirmed" as OrderStage,
+      id: "confirmed" as ActiveOrderStage,
       label: "Order Confirmed",
       sublabel: "Your order has been received by our kitchen.",
       Icon: CheckCircle2,
       color: "#22c55e",
     },
     {
-      id: "preparing" as OrderStage,
+      id: "preparing" as ActiveOrderStage,
       label: "Preparing",
       sublabel: "Our chefs are crafting your meal with love.",
       Icon: ChefHat,
       color: "#f59e0b",
     },
     {
-      id: "rider_assigned" as OrderStage,
+      id: "rider_assigned" as ActiveOrderStage,
       label: isDelivery ? "Messenger Dispatched" : "Feast Packed",
       sublabel: isDelivery
         ? "Alliance Rider Veer Singh (+91 99999 88888) is assigned."
@@ -137,7 +202,7 @@ export default function OrderTrackerPage() {
       color: "#8b5cf6",
     },
     {
-      id: "out_for_delivery" as OrderStage,
+      id: "out_for_delivery" as ActiveOrderStage,
       label: isDelivery ? "Enroute" : "Ready for Pickup",
       sublabel: isDelivery
         ? "Your rider is on the way. Hold tight!"
@@ -146,7 +211,7 @@ export default function OrderTrackerPage() {
       color: "#3b82f6",
     },
     {
-      id: "delivered" as OrderStage,
+      id: "delivered" as ActiveOrderStage,
       label: isDelivery ? "Delivered!" : "Picked Up!",
       sublabel: isDelivery
         ? "Enjoy your feast. Thank you for ordering from Pepper's!"
@@ -156,29 +221,39 @@ export default function OrderTrackerPage() {
     },
   ];
 
-  // Auto-advance through stages
+  // Auto-advance through stages and persist progress
   useEffect(() => {
-    if (currentIndex >= stages.length - 1) return;
+    if (!isHydrated || currentIndex >= stages.length - 1) return;
     const timer = setTimeout(() => {
-      setCurrentIndex((prev) => prev + 1);
+      const next = currentIndex + 1;
+      setCurrentIndex(next);
+      setOrderStage(STAGE_IDS[next]);
     }, 6000);
     return () => clearTimeout(timer);
-  }, [currentIndex, stages.length]);
+  }, [isHydrated, currentIndex, stages.length, setOrderStage]);
 
   // Trigger Review Modal when order is delivered
   useEffect(() => {
-    if (currentIndex === stages.length - 1) {
-      const reviewTimer = setTimeout(() => {
-        setShowReviewModal(true);
-      }, 1500);
-      return () => clearTimeout(reviewTimer);
-    }
-  }, [currentIndex, stages.length]);
+    if (!isHydrated || currentIndex !== stages.length - 1) return;
+    const reviewTimer = setTimeout(() => {
+      setShowReviewModal(true);
+    }, 1500);
+    return () => clearTimeout(reviewTimer);
+  }, [isHydrated, currentIndex, stages.length]);
 
-  if (!orderData) {
+  useEffect(() => {
+    if (!showReviewModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowReviewModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showReviewModal]);
+
+  if (!isHydrated) {
     return (
       <main className="min-h-screen bg-black flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary-red" />
+        <Loader2 className="animate-spin text-primary-red" size={32} />
       </main>
     );
   }
@@ -224,6 +299,15 @@ export default function OrderTrackerPage() {
           <ArrowLeft size={14} />
           Back to Menu
         </button>
+
+        {isDemo && (
+          <div className="mb-8 flex items-center gap-3 p-4 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 text-yellow-300/90 text-xs font-bold">
+            <Info size={16} className="flex-shrink-0" />
+            <span>
+              Demo Order Preview — place an order from the menu to track your own live order here.
+            </span>
+          </div>
+        )}
 
         {/* Outer Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -349,7 +433,7 @@ export default function OrderTrackerPage() {
                 <div className="flex items-center gap-3">
                   <a
                     href="tel:+919999988888"
-                    onClick={(e) => e.preventDefault()}
+                    aria-label="Call rider Veer Singh"
                     className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors"
                   >
                     <Phone size={16} />
@@ -406,15 +490,15 @@ export default function OrderTrackerPage() {
                     Coordinates Address
                   </span>
                   <span className="font-medium text-white/80 block leading-relaxed">
-                    {orderData.address.apartment}, {orderData.address.street}
+                    {orderData.address?.apartment}, {orderData.address?.street}
                   </span>
-                  {orderData.address.landmark && (
+                  {orderData.address?.landmark && (
                     <span className="font-medium text-white/40 block">
                       Landmark: {orderData.address.landmark}
                     </span>
                   )}
                   <span className="font-bold text-white uppercase tracking-wider block mt-1">
-                    {orderData.address.city} - {orderData.address.pincode}
+                    {orderData.address?.city} - {orderData.address?.pincode}
                   </span>
                 </div>
               ) : (
@@ -429,7 +513,7 @@ export default function OrderTrackerPage() {
                     {orderData.pickupOutpost?.address}
                   </span>
                   <span className="inline-block mt-2 px-2.5 py-1 bg-primary-red/10 border border-primary-red/20 rounded-md text-[9px] font-black uppercase text-primary-red">
-                    Pickup: {stages[3].label === "Ready for Pickup" ? "Ready Now" : `Time: ${orderData.pickupTime === "now" ? "Immediate" : "Scheduled"}`}
+                    Pickup: {currentIndex >= 3 ? "Ready Now" : orderData.pickupTime === "now" ? "Preparing (Immediate)" : "Scheduled"}
                   </span>
                 </div>
               )}
@@ -464,15 +548,15 @@ export default function OrderTrackerPage() {
 
             {/* Items invoice list */}
             <div className="space-y-4 max-h-[200px] overflow-y-auto pr-1 no-scrollbar">
-              {orderData.items.map((item: any, i: number) => (
-                <div key={i} className="flex justify-between items-start text-xs">
+              {orderData.items.map((item, i) => (
+                <div key={item.id || i} className="flex justify-between items-start text-xs">
                   <div className="min-w-0">
                     <span className="font-black uppercase tracking-wide text-white block">
                       {item.name} <span className="text-primary-red font-bold font-mono">x{item.quantity}</span>
                     </span>
                     {item.customizations && item.customizations.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
-                        {item.customizations.map((c: any, ci: number) => (
+                        {item.customizations.map((c, ci) => (
                           <span
                             key={ci}
                             className="text-[8px] font-bold uppercase tracking-wider bg-white/5 text-white/40 px-1 py-0.5 rounded-sm"
@@ -666,24 +750,5 @@ export default function OrderTrackerPage() {
         )}
       </AnimatePresence>
     </main>
-  );
-}
-
-// Simple helper loader component
-function Loader2({ size = 16, className = "" }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`animate-spin ${className}`}
-    >
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </svg>
   );
 }
