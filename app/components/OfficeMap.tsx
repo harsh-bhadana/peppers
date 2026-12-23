@@ -13,6 +13,7 @@ export default function OfficeMap() {
       {/* Google Maps Embed */}
       <div className="absolute inset-0 bg-[#0a0a0a]">
         <iframe
+          title="Peppers Pizza Main Office HQ map"
           width="100%"
           height="100%"
           frameBorder="0"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 
 const team = [
@@ -45,10 +45,11 @@ export default function AboutTeam() {
                key={i}
                className={`absolute inset-0 z-10 transition-opacity duration-700 pointer-events-none ${hoveredMember === i ? 'opacity-100' : 'opacity-0'}`}
              >
-               <img
+               <Image
                  src={member.image}
                  alt={member.name}
-                 className="object-cover w-full h-full"
+                 fill
+                 className="object-cover"
                />
              </div>
           ))}

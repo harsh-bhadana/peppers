@@ -2,6 +2,20 @@
 
 import { motion } from "framer-motion";
 
+// Deterministic pseudo-random coordinates so SSR and client renders always match
+const MARKERS = Array.from({ length: 40 }, (_, i) => {
+  const hash = (seed: number) => {
+    const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  return {
+    id: i,
+    left: hash(i + 1) * 90 + 5,
+    top: hash(i + 101) * 90 + 5,
+    repeatDelay: hash(i + 201) * 5,
+  };
+});
+
 export default function StoreMap() {
   // A stylized abstract map using SVG
   return (
@@ -19,22 +33,22 @@ export default function StoreMap() {
           
           {/* Mock Markers */}
           <div className="relative h-full w-full max-w-7xl mx-auto">
-            {Array.from({ length: 40 }).map((_, i) => (
+            {MARKERS.map((marker) => (
               <motion.div
-                key={i}
+                key={marker.id}
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ 
-                  delay: i * 0.05, 
+                transition={{
+                  delay: marker.id * 0.05,
                   duration: 0.5,
                   repeat: Infinity,
                   repeatType: "reverse",
-                  repeatDelay: Math.random() * 5
+                  repeatDelay: marker.repeatDelay,
                 }}
                 className="absolute"
                 style={{
-                  left: `${Math.random() * 90 + 5}%`,
-                  top: `${Math.random() * 90 + 5}%`
+                  left: `${marker.left}%`,
+                  top: `${marker.top}%`,
                 }}
               >
                 <div className="flex flex-col items-center">

@@ -33,7 +33,7 @@ export default function AboutMotto() {
         </div>
 
         <p className="mt-12 text-lg md:text-2xl text-white/60 font-medium uppercase tracking-[0.3em] max-w-3xl mx-auto leading-relaxed">
-          More than just pizza. It's a bond forged in heat, flavor, and the shared spirit of the Delhi NCR streets.
+          More than just pizza. It&apos;s a bond forged in heat, flavor, and the shared spirit of the Delhi NCR streets.
         </p>
       </motion.div>
     </section>

@@ -26,14 +26,14 @@ const friesImages = [
   "/assets/menu/fries_2.png",
 ];
 
-export default function FoodCarousel() {
-  const MarqueeRow = ({
-    images,
-    direction,
-  }: {
-    images: string[];
-    direction: "left" | "right";
-  }) => (
+function MarqueeRow({
+  images,
+  direction,
+}: {
+  images: string[];
+  direction: "left" | "right";
+}) {
+  return (
     <div className="flex w-full overflow-hidden whitespace-nowrap py-4">
       <div
         className={`flex w-max gap-6 ${direction === "left" ? "animate-marquee-left" : "animate-marquee-right"}`}
@@ -49,7 +49,9 @@ export default function FoodCarousel() {
       </div>
     </div>
   );
+}
 
+export default function FoodCarousel() {
   return (
     <section className="bg-black py-24">
       <div className="container mx-auto mb-16 px-6">

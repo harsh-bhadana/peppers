@@ -21,7 +21,7 @@ const reviews = [
   {
     name: "Ishaan Gupta",
     rating: 5,
-    text: "That Peri Peri Chicken is a game changer. Peppers Pizza has definitely set a new standard for Delhi NCR. The UI/UX of their portal is fire too!",
+    text: "That Spicy Paneer pizza is a game changer. Peppers Pizza has definitely set a new standard for Delhi NCR. The UI/UX of their portal is fire too!",
     role: "Tech Lead",
     date: "Feb 2026"
   },
@@ -71,7 +71,7 @@ export default function CustomerReviews() {
               </div>
 
               <p className="text-sm font-medium text-white/70 italic leading-relaxed mb-8 flex-grow">
-                "{review.text}"
+                &ldquo;{review.text}&rdquo;
               </p>
 
               <div className="mt-auto pt-6 border-t border-white/5">

@@ -1,11 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import FoodCarousel from "./components/FoodCarousel";
 import CustomerReviews from "./components/CustomerReviews";
-import { motion, AnimatePresence } from "framer-motion";
-import { Pizza } from "lucide-react";
-import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 export default function Home() {
   return (
@@ -44,6 +43,25 @@ export default function Home() {
           >
             A Brothers Alliance
           </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1, duration: 0.8 }}
+            className="mt-10 flex flex-wrap items-center justify-center gap-4"
+          >
+            <Link
+              href="/menu"
+              className="px-8 py-4 rounded-xl bg-primary-red text-white text-xs font-black uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-colors duration-300 shadow-[0_10px_30px_rgba(255,59,48,0.3)]"
+            >
+              Order Now
+            </Link>
+            <Link
+              href="/stores"
+              className="px-8 py-4 rounded-xl border border-white/25 bg-black/30 backdrop-blur-md text-white text-xs font-black uppercase tracking-[0.25em] hover:border-white hover:bg-white/10 transition-colors duration-300"
+            >
+              Find a Store
+            </Link>
+          </motion.div>
         </div>
       </main>
 

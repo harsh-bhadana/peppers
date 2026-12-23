@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { Instagram, Facebook, Smartphone } from "lucide-react";
+import { Instagram, Facebook } from "lucide-react";
 import SocialIconWithPreview from "./SocialIconWithPreview";
 import AnimatedAppIcon from "./AnimatedAppIcon";
 
@@ -42,7 +42,9 @@ export default function Footer() {
             <h4 className="text-sm font-black uppercase tracking-widest text-white">Experience</h4>
             <ul className="flex flex-col gap-2 text-sm">
               <li><Link href="/" className="transition-colors hover:text-primary-red">Home</Link></li>
+              <li><Link href="/menu" className="transition-colors hover:text-primary-red">Menu</Link></li>
               <li><Link href="/stores" className="transition-colors hover:text-primary-red">Stores</Link></li>
+              <li><Link href="/order-tracker" className="transition-colors hover:text-primary-red">Track Order</Link></li>
               <li><Link href="/about" className="transition-colors hover:text-primary-red">About Us</Link></li>
               <li><Link href="/contact" className="transition-colors hover:text-primary-red">Contact</Link></li>
             </ul>

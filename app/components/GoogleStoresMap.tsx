@@ -7,6 +7,7 @@ export default function GoogleStoresMap() {
     <section className="relative w-full overflow-hidden rounded-3xl border border-white/5 bg-zinc-950 shadow-2xl">
       <div className="h-[500px] w-full relative group overflow-hidden">
         <iframe
+          title="Peppers Pizza store locations map"
           width="100%"
           height="100%"
           frameBorder="0"

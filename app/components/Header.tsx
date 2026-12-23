@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Instagram, Facebook, Menu, X, ShoppingCart } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import SocialIconWithPreview from "./SocialIconWithPreview";
 import { useCart } from "../context/CartContext";
@@ -69,7 +69,7 @@ export default function Header() {
       transition: {
         duration: 0.5,
         staggerChildren: 0.1,
-        ease: [0.16, 1, 0.3, 1] as any
+        ease: [0.16, 1, 0.3, 1] as const
       }
     }
   };
@@ -162,7 +162,9 @@ export default function Header() {
 
           {/* Cart Icon with Pulse */}
           <button 
+            type="button"
             onClick={() => setIsCartOpen(true)}
+            aria-label={`Open cart (${itemCount} items)`}
             className="relative group p-2 text-white/60 hover:text-primary-red transition-colors"
           >
             <ShoppingCart size={18} />
@@ -198,7 +200,9 @@ export default function Header() {
         {/* Mobile Toggle */}
         <div className="flex md:hidden items-center z-[60] gap-4">
           <button 
+            type="button"
             onClick={() => setIsCartOpen(true)}
+            aria-label={`Open cart (${itemCount} items)`}
             className="relative p-2 text-white/60"
           >
             <ShoppingCart size={24} />
@@ -209,7 +213,9 @@ export default function Header() {
             )}
           </button>
           <button 
+            type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             className="p-2 text-white"
           >
             {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
@@ -231,7 +237,7 @@ export default function Header() {
             <div className="flex flex-col h-full justify-center px-10">
               <nav>
                 <ul className="flex flex-col gap-6">
-                  {navLinks.map((link, i) => {
+                  {navLinks.map((link) => {
                     const isActive = pathname === link.href;
                     return (
                       <motion.li 
