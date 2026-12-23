@@ -1,25 +1,30 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
 
 export type Customization = {
-  label: string;   // e.g. "Extra Cheese"
-  price: number;   // additional cost in ₹
+  label: string; // e.g. "Extra Cheese"
+  price: number; // additional cost in ₹
 };
 
-type CartItem = {
-  id: string;        // composite: `${menuItemId}-${customizationKey}`
+export type CartItem = {
+  id: string; // composite: `${menuItemId}-${customizationKey}`
   menuItemId: string;
   name: string;
-  price: number;     // base price + add-ons
+  price: number; // base price + add-ons
   quantity: number;
   image?: string;
   customizations: Customization[];
 };
 
+type CartState = {
+  items: CartItem[];
+  isCartOpen: boolean;
+};
+
 type CartContextType = {
   items: CartItem[];
-  addToCart: (item: Omit<CartItem, "quantity">) => void;
+  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   isCartOpen: boolean;
@@ -27,51 +32,119 @@ type CartContextType = {
   cartTotal: number;
   itemCount: number;
   clearCart: () => void;
+  isHydrated: boolean;
 };
+
+const STORAGE_KEY = "peppers-cart";
+const SERVER_SNAPSHOT: CartState = { items: [], isCartOpen: false };
+
+let clientSnapshot: CartState | null = null;
+const listeners = new Set<() => void>();
+
+function readStoredCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.error("Failed to read cart from storage", e);
+    return [];
+  }
+}
+
+function writeStoredCart(items: CartItem[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch (e) {
+    console.error("Failed to save cart to storage", e);
+  }
+}
+
+function getClientSnapshot(): CartState {
+  if (clientSnapshot === null) {
+    clientSnapshot = { items: readStoredCart(), isCartOpen: false };
+  }
+  return clientSnapshot;
+}
+
+function getServerSnapshot(): CartState {
+  return SERVER_SNAPSHOT;
+}
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) {
+      clientSnapshot = {
+        items: readStoredCart(),
+        isCartOpen: clientSnapshot?.isCartOpen ?? false,
+      };
+      emit();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", handleStorage);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", handleStorage);
+    }
+  };
+}
+
+function setCartState(updater: (prev: CartState) => CartState, persistItems = false) {
+  const prev = getClientSnapshot();
+  const next = updater(prev);
+  clientSnapshot = next;
+  if (persistItems) {
+    writeStoredCart(next.items);
+  }
+  emit();
+}
+
+const emptySubscribe = () => () => {};
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const state = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const isHydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
-  useEffect(() => {
-    setIsMounted(true);
-    const savedCart = localStorage.getItem("peppers-cart");
-    if (savedCart) {
-      try {
-        setItems(JSON.parse(savedCart));
-      } catch (e) {
-        console.error("Failed to parse cart", e);
-      }
-    }
-  }, []);
+  const setIsCartOpen = (isOpen: boolean) => {
+    setCartState((prev) => ({ ...prev, isCartOpen: isOpen }));
+  };
 
-  useEffect(() => {
-    if (isMounted) {
-      localStorage.setItem("peppers-cart", JSON.stringify(items));
-    }
-  }, [items, isMounted]);
-
-  const addToCart = (newItem: Omit<CartItem, "quantity">) => {
-    setItems((currentItems) => {
-      // Match by composite id (includes customization fingerprint)
-      const existingItem = currentItems.find((item) => item.id === newItem.id);
-      if (existingItem) {
-        return currentItems.map((item) =>
-          item.id === newItem.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...currentItems, { ...newItem, quantity: 1 }];
-    });
-    setIsCartOpen(true);
+  const addToCart = (newItem: Omit<CartItem, "quantity">, quantity = 1) => {
+    const qty = Math.max(1, quantity);
+    setCartState((prev) => {
+      const existingItem = prev.items.find((item) => item.id === newItem.id);
+      const items = existingItem
+        ? prev.items.map((item) =>
+            item.id === newItem.id
+              ? { ...item, quantity: item.quantity + qty }
+              : item
+          )
+        : [...prev.items, { ...newItem, quantity: qty }];
+      return { items, isCartOpen: true };
+    }, true);
   };
 
   const removeFromCart = (id: string) => {
-    setItems((currentItems) => currentItems.filter((item) => item.id !== id));
+    setCartState(
+      (prev) => ({
+        ...prev,
+        items: prev.items.filter((item) => item.id !== id),
+      }),
+      true
+    );
   };
 
   const updateQuantity = (id: string, quantity: number) => {
@@ -79,36 +152,41 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeFromCart(id);
       return;
     }
-    setItems((currentItems) =>
-      currentItems.map((item) =>
-        item.id === id ? { ...item, quantity } : item
-      )
+    setCartState(
+      (prev) => ({
+        ...prev,
+        items: prev.items.map((item) =>
+          item.id === id ? { ...item, quantity } : item
+        ),
+      }),
+      true
     );
   };
 
-  const cartTotal = items.reduce(
+  const clearCart = () => {
+    setCartState((prev) => ({ ...prev, items: [] }), true);
+  };
+
+  const cartTotal = state.items.reduce(
     (total, item) => total + item.price * item.quantity,
     0
   );
 
-  const itemCount = items.reduce((count, item) => count + item.quantity, 0);
-
-  const clearCart = () => {
-    setItems([]);
-  };
+  const itemCount = state.items.reduce((count, item) => count + item.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
-        items,
+        items: state.items,
         addToCart,
         removeFromCart,
         updateQuantity,
-        isCartOpen,
+        isCartOpen: state.isCartOpen,
         setIsCartOpen,
         cartTotal,
         itemCount,
         clearCart,
+        isHydrated,
       }}
     >
       {children}
