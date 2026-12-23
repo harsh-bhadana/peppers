@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 
 interface CreditCardFormProps {
@@ -14,6 +14,14 @@ interface CreditCardFormProps {
   setCvv: (val: string) => void;
 }
 
+function detectCardType(cardNum: string): "visa" | "mastercard" | "amex" | "generic" {
+  const cleanNumber = cardNum.replace(/\D/g, "");
+  if (cleanNumber.startsWith("4")) return "visa";
+  if (/^5[1-5]/.test(cleanNumber)) return "mastercard";
+  if (/^3[47]/.test(cleanNumber)) return "amex";
+  return "generic";
+}
+
 export default function CreditCardForm({
   number,
   setNumber,
@@ -25,42 +33,26 @@ export default function CreditCardForm({
   setCvv,
 }: CreditCardFormProps) {
   const [isFlipped, setIsFlipped] = useState(false);
-  const [cardType, setCardType] = useState<"visa" | "mastercard" | "amex" | "generic">("generic");
-
-  useEffect(() => {
-    // Basic card type detection
-    const cleanNumber = number.replace(/\D/g, "");
-    if (cleanNumber.startsWith("4")) {
-      setCardType("visa");
-    } else if (/^5[1-5]/.test(cleanNumber)) {
-      setCardType("mastercard");
-    } else if (/^3[47]/.test(cleanNumber)) {
-      setCardType("amex");
-    } else {
-      setCardType("generic");
-    }
-  }, [number]);
+  const cardType = detectCardType(number);
 
   const formatCardNumber = (value: string) => {
-    const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
-    const matches = v.match(/\d{4,16}/g);
-    const match = (matches && matches[0]) || "";
-    const parts = [];
+    const digits = value.replace(/\D/g, "");
+    const type = detectCardType(digits);
 
-    for (let i = 0, len = match.length; i < len; i += 4) {
-      parts.push(match.substring(i, i + 4));
-    }
-
-    if (parts.length > 0) {
+    if (type === "amex") {
+      const trimmed = digits.slice(0, 15);
+      const parts = [trimmed.slice(0, 4), trimmed.slice(4, 10), trimmed.slice(10, 15)].filter(Boolean);
       return parts.join(" ");
-    } else {
-      return v;
     }
+
+    const trimmed = digits.slice(0, 16);
+    const parts = trimmed.match(/.{1,4}/g);
+    return parts ? parts.join(" ") : trimmed;
   };
 
   const formatExpiry = (value: string) => {
-    const clean = value.replace(/\D/g, "");
-    if (clean.length >= 2) {
+    const clean = value.replace(/\D/g, "").slice(0, 4);
+    if (clean.length >= 3) {
       return `${clean.slice(0, 2)}/${clean.slice(2, 4)}`;
     }
     return clean;

@@ -8,7 +8,6 @@ import { useDelivery } from "../context/DeliveryContext";
 import CreditCardForm from "../components/CreditCardForm";
 import UPIDialog from "../components/UPIDialog";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowLeft,
   User,
@@ -37,17 +36,24 @@ const PICKUP_TIMES = [
   { id: "2h", label: "In 2 hours" },
 ];
 
+type PaymentMethod = "cod" | "card" | "upi";
+
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, cartTotal, clearCart } = useCart();
-  const { mode, pincode } = useDelivery();
+  const { items, cartTotal, clearCart, isHydrated } = useCart();
+  const { mode, pincode, isPincodeValid, setOrderStage } = useDelivery();
 
-  // Redirect if cart is empty on mount
+  // UI state
+  const [isUPIOpen, setIsUPIOpen] = useState(false);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  // Redirect only after hydration and never while/after placing an order
   useEffect(() => {
-    if (items.length === 0) {
+    if (isHydrated && items.length === 0 && !isPlacingOrder && !orderPlaced) {
       router.replace("/menu");
     }
-  }, [items, router]);
+  }, [isHydrated, items.length, isPlacingOrder, orderPlaced, router]);
 
   // Stepper state
   const [currentStep, setCurrentStep] = useState(1);
@@ -69,17 +75,13 @@ export default function CheckoutPage() {
   const [pickupTime, setPickupTime] = useState("now");
 
   // Form states: Payment Method
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "card" | "upi">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
 
   // Credit Card States
   const [cardNumber, setCardNumber] = useState("");
   const [cardName, setCardName] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
   const [cardCvv, setCardCvv] = useState("");
-
-  // UI state
-  const [isUPIOpen, setIsUPIOpen] = useState(false);
-  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   // Computations
   const gst = cartTotal * 0.05; // 5% GST
@@ -95,17 +97,31 @@ export default function CheckoutPage() {
     if (mode === "pickup") {
       return selectedOutpost !== "";
     }
-    return street.trim().length >= 5 && pincode.length === 6;
+    return (
+      apartment.trim().length >= 2 &&
+      street.trim().length >= 5 &&
+      pincode.length === 6 &&
+      isPincodeValid === true
+    );
+  };
+
+  const isExpiryValid = () => {
+    const match = cardExpiry.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+    if (!match) return false;
+    const month = parseInt(match[1], 10);
+    const year = 2000 + parseInt(match[2], 10);
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+    return year > currentYear || (year === currentYear && month >= currentMonth);
   };
 
   const validateCard = () => {
-    const cleanNum = cardNumber.replace(/\s/g, "");
-    return (
-      cleanNum.length >= 15 &&
-      cardName.trim().length >= 3 &&
-      cardExpiry.length === 5 &&
-      cardCvv.length >= 3
-    );
+    const cleanNum = cardNumber.replace(/\D/g, "");
+    const isAmex = /^3[47]/.test(cleanNum);
+    const validLength = isAmex ? cleanNum.length === 15 : cleanNum.length === 16;
+    const validCvv = isAmex ? cardCvv.length === 4 : cardCvv.length === 3;
+    return validLength && cardName.trim().length >= 3 && isExpiryValid() && validCvv;
   };
 
   const nextStep = () => {
@@ -122,7 +138,10 @@ export default function CheckoutPage() {
     }
   };
 
-  const handlePlaceOrder = (simulatedPaymentMethod = paymentMethod, status = "Pending") => {
+  const handlePlaceOrder = (
+    simulatedPaymentMethod: PaymentMethod = paymentMethod,
+    status = "Pending"
+  ) => {
     setIsPlacingOrder(true);
 
     setTimeout(() => {
@@ -162,8 +181,14 @@ export default function CheckoutPage() {
         createdAt: new Date().toISOString(),
       };
 
-      // Store active order and clear cart
-      localStorage.setItem("peppers-active-order", JSON.stringify(orderDetails));
+      try {
+        localStorage.setItem("peppers-active-order", JSON.stringify(orderDetails));
+      } catch (e) {
+        console.error("Failed to save active order", e);
+      }
+
+      setOrderPlaced(true);
+      setOrderStage("confirmed");
       clearCart();
       setIsPlacingOrder(false);
       router.push("/order-tracker");
@@ -188,7 +213,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (items.length === 0) {
+  if (!isHydrated || (items.length === 0 && !orderPlaced)) {
     return (
       <main className="min-h-screen bg-black flex items-center justify-center">
         <Loader2 size={36} className="animate-spin text-primary-red" />
@@ -540,15 +565,17 @@ export default function CheckoutPage() {
 
                     {/* Method Selector */}
                     <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: "cod", label: mode === "delivery" ? "Cash" : "At Outpost", sub: "Pay on delivery" },
-                        { id: "upi", label: "UPI Pay", sub: "Scan QR code" },
-                        { id: "card", label: "Credit Card", sub: "Visa / Master" },
-                      ].map((pay) => (
+                      {(
+                        [
+                          { id: "cod", label: mode === "delivery" ? "Cash" : "At Outpost", sub: "Pay on delivery" },
+                          { id: "upi", label: "UPI Pay", sub: "Scan QR code" },
+                          { id: "card", label: "Credit Card", sub: "Visa / Master" },
+                        ] as const
+                      ).map((pay) => (
                         <button
                           key={pay.id}
                           type="button"
-                          onClick={() => setPaymentMethod(pay.id as any)}
+                          onClick={() => setPaymentMethod(pay.id)}
                           className={`p-4 rounded-xl border flex flex-col items-center justify-center text-center gap-1 transition-all ${
                             paymentMethod === pay.id
                               ? "bg-primary-red/20 border-primary-red text-white"
@@ -586,16 +613,9 @@ export default function CheckoutPage() {
                           <p className="text-xs font-black uppercase tracking-widest text-white">
                             UPI Instant Payment
                           </p>
-                          <p className="text-[10px] text-white/50 font-medium leading-relaxed mb-4">
-                            We will generate a dynamic secure QR code linked to the Peppers Treasury. After clicking "Place Order", scan and complete the transaction.
+                          <p className="text-[10px] text-white/50 font-medium leading-relaxed">
+                            We will generate a dynamic QR code linked to the Peppers Treasury. Click &quot;Open QR &amp; Pay&quot; below to scan and complete your transaction.
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => setIsUPIOpen(true)}
-                            className="w-full py-3 bg-white text-zinc-950 hover:bg-primary-red hover:text-white font-black text-xs uppercase tracking-widest transition-colors duration-300 rounded-xl"
-                          >
-                            Open QR Gate & Pay
-                          </button>
                         </div>
                       )}
 
@@ -622,25 +642,25 @@ export default function CheckoutPage() {
                       >
                         Back
                       </button>
-                      {paymentMethod !== "upi" && (
-                        <button
-                          type="submit"
-                          disabled={
-                            isPlacingOrder ||
-                            (paymentMethod === "card" && !validateCard())
-                          }
-                          className="flex-[2] h-12 bg-primary-red hover:bg-white hover:text-black text-white text-xs font-black tracking-widest uppercase transition-colors duration-300 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                        >
-                          {isPlacingOrder ? (
-                            <>
-                              <Loader2 size={14} className="animate-spin" />
-                              Forging Seal...
-                            </>
-                          ) : (
-                            `Place Order • ₹${grandTotal.toFixed(0)}`
-                          )}
-                        </button>
-                      )}
+                      <button
+                        type="submit"
+                        disabled={
+                          isPlacingOrder ||
+                          (paymentMethod === "card" && !validateCard())
+                        }
+                        className="flex-[2] h-12 bg-primary-red hover:bg-white hover:text-black text-white text-xs font-black tracking-widest uppercase transition-colors duration-300 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      >
+                        {isPlacingOrder ? (
+                          <>
+                            <Loader2 size={14} className="animate-spin" />
+                            Forging Seal...
+                          </>
+                        ) : paymentMethod === "upi" ? (
+                          `Open QR & Pay • ₹${grandTotal.toFixed(0)}`
+                        ) : (
+                          `Place Order • ₹${grandTotal.toFixed(0)}`
+                        )}
+                      </button>
                     </div>
                   </motion.div>
                 )}

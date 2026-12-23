@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { X, Plus, Minus, ShoppingBag, Check } from "lucide-react";
@@ -36,7 +36,6 @@ const EXTRA_TOPPINGS: AddOnOption[] = [
   { id: "jalapeños",   label: "Jalapeños",        price: 25  },
   { id: "olives",      label: "Black Olives",     price: 25  },
   { id: "corn",        label: "Sweet Corn",       price: 20  },
-  { id: "chicken",     label: "Grilled Chicken",  price: 60  },
   { id: "paneer",      label: "Paneer",           price: 50  },
 ];
 
@@ -123,6 +122,17 @@ export default function CustomizationModal({
   const [cheese, setCheese] = useState("none");
   const [spice, setSpice] = useState("mild");
   const [toppings, setToppings] = useState<Set<string>>(new Set());
+  const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  const canCustomize = Boolean(item.isCustomizable);
 
   // Dynamic topping price based on size
   const toppingUnitPrice = useMemo(() => {
@@ -136,23 +146,31 @@ export default function CustomizationModal({
   const toggleTopping = (id: string) => {
     setToppings((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
       return next;
     });
   };
 
   // Computed add-on price
   const addOnTotal = useMemo(() => {
+    if (!canCustomize) return 0;
     const crustPrice = CRUST_OPTIONS.find(o => o.id === crust)?.price ?? 0;
     const cheesePrice = CHEESE_OPTIONS.find(o => o.id === cheese)?.price ?? 0;
     const toppingPrice = toppings.size * toppingUnitPrice;
     return crustPrice + cheesePrice + toppingPrice;
-  }, [crust, cheese, toppings, toppingUnitPrice]);
+  }, [canCustomize, crust, cheese, toppings, toppingUnitPrice]);
 
   const totalPrice = basePrice + addOnTotal;
+  const lineTotal = totalPrice * quantity;
 
   // Determine if pizza (crust applies)
   const isPizza = item.category === "Pizza";
+  const showPizzaOptions =
+    canCustomize && isPizza && item.id.startsWith("p") && !item.subcategory?.includes("Topping");
 
   const handleAddToCart = () => {
     const customizations: Customization[] = [];
@@ -163,42 +181,47 @@ export default function CustomizationModal({
       customizations.push({ label: `Size: ${sizeLabel}`, price: 0 });
     }
 
-    if (isPizza) {
+    if (showPizzaOptions) {
       const crustLabel = CRUST_OPTIONS.find(o => o.id === crust)!;
       if (crustLabel.price > 0 || crust !== "thin") {
         customizations.push({ label: `Crust: ${crustLabel.label}`, price: crustLabel.price });
       }
     }
 
-    const cheeseOpt = CHEESE_OPTIONS.find(o => o.id === cheese)!;
-    if (cheese !== "none") {
-      customizations.push({ label: cheeseOpt.label, price: cheeseOpt.price });
+    if (canCustomize) {
+      const cheeseOpt = CHEESE_OPTIONS.find(o => o.id === cheese)!;
+      if (cheese !== "none") {
+        customizations.push({ label: cheeseOpt.label, price: cheeseOpt.price });
+      }
+
+      const spiceOpt = SPICE_OPTIONS.find(o => o.id === spice)!;
+      customizations.push({ label: `Spice: ${spiceOpt.label}`, price: 0 });
+
+      [...toppings].forEach(tId => {
+        const tLabel = EXTRA_TOPPINGS.find(o => o.id === tId)?.label || tId;
+        customizations.push({ label: tLabel, price: toppingUnitPrice });
+      });
     }
-
-    const spiceOpt = SPICE_OPTIONS.find(o => o.id === spice)!;
-    customizations.push({ label: `Spice: ${spiceOpt.label}`, price: 0 });
-
-    [...toppings].forEach(tId => {
-      const tLabel = EXTRA_TOPPINGS.find(o => o.id === tId)?.label || tId;
-      customizations.push({ label: tLabel, price: toppingUnitPrice });
-    });
 
     const fingerprint = [
       selectedSize,
-      isPizza ? crust : "",
-      cheese,
-      spice,
-      [...toppings].sort().join("+"),
+      showPizzaOptions ? crust : "",
+      canCustomize ? cheese : "",
+      canCustomize ? spice : "",
+      canCustomize ? [...toppings].sort().join("+") : "",
     ].join("|");
 
-    addToCart({
-      id: `${item.id}-${fingerprint}`,
-      menuItemId: item.id,
-      name: item.name,
-      price: totalPrice,
-      image: item.image,
-      customizations,
-    });
+    addToCart(
+      {
+        id: `${item.id}-${fingerprint}`,
+        menuItemId: item.id,
+        name: item.name,
+        price: totalPrice,
+        image: item.image,
+        customizations,
+      },
+      quantity
+    );
 
     onClose();
   };
@@ -215,6 +238,9 @@ export default function CustomizationModal({
         <div className="absolute inset-0 bg-black/80 backdrop-blur-md" />
 
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="customization-modal-title"
           initial={{ opacity: 0, y: 60, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 60, scale: 0.97 }}
@@ -229,6 +255,7 @@ export default function CustomizationModal({
 
             <button
               onClick={onClose}
+              aria-label="Close modal"
               className="absolute top-4 right-4 p-2 rounded-full bg-black/60 backdrop-blur border border-white/10 text-white/70 hover:text-white transition"
             >
               <X size={16} />
@@ -238,7 +265,10 @@ export default function CustomizationModal({
               <p className="text-[10px] font-black uppercase tracking-[0.4em] text-primary-red mb-1">
                 {item.category} {item.subcategory ? `· ${item.subcategory}` : ""}
               </p>
-              <h2 className="text-2xl font-black uppercase tracking-tighter text-white leading-none">
+              <h2
+                id="customization-modal-title"
+                className="text-2xl font-black uppercase tracking-tighter text-white leading-none"
+              >
                 {item.name}
               </h2>
             </div>
@@ -271,7 +301,7 @@ export default function CustomizationModal({
               </div>
             )}
 
-            {isPizza && item.id.startsWith("p") && !item.subcategory?.includes("Topping") && (
+            {showPizzaOptions && (
               <>
                 <div>
                   <SectionLabel>Crust Type</SectionLabel>
@@ -303,7 +333,7 @@ export default function CustomizationModal({
               </>
             )}
 
-            {item.isCustomizable !== false && (
+            {canCustomize && (
               <>
                 <div>
                   <SectionLabel>Extra Cheese</SectionLabel>
@@ -341,12 +371,12 @@ export default function CustomizationModal({
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-white/30">Total</p>
                 <motion.p
-                  key={totalPrice}
+                  key={lineTotal}
                   initial={{ scale: 0.9, opacity: 0.5 }}
                   animate={{ scale: 1, opacity: 1 }}
                   className="text-2xl font-black text-white"
                 >
-                  ₹{totalPrice}
+                  ₹{lineTotal}
                   {addOnTotal > 0 && (
                     <span className="text-xs text-primary-red ml-2 font-bold">
                       +₹{addOnTotal} add-ons
@@ -354,13 +384,34 @@ export default function CustomizationModal({
                   )}
                 </motion.p>
               </div>
+
+              {/* Quantity Selector */}
+              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-2 py-1.5">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="text-sm font-black w-5 text-center text-white">{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-white/70 hover:text-white transition-colors"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
             </div>
             <button
               onClick={handleAddToCart}
               className="w-full h-13 py-4 flex items-center justify-center gap-3 bg-primary-red hover:bg-white hover:text-black text-white text-sm font-black tracking-widest uppercase transition-colors duration-300 rounded-xl shadow-[0_10px_30px_rgba(255,59,48,0.2)]"
             >
               <ShoppingBag size={16} />
-              Add to Alliance
+              Add {quantity > 1 ? `${quantity} ` : ""}to Alliance
             </button>
           </div>
         </motion.div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Bike, Store } from "lucide-react";
 import { useDelivery, DeliveryMode } from "../context/DeliveryContext";
 
@@ -10,15 +10,10 @@ const options: { id: DeliveryMode; label: string; Icon: React.ElementType }[] = 
 ];
 
 export default function DeliveryModeToggle() {
-  const { mode, setMode, setIsPincodeValid, setPincode } = useDelivery();
+  const { mode, setMode } = useDelivery();
 
   const handleSwitch = (next: DeliveryMode) => {
     setMode(next);
-    // Reset pincode state when switching modes
-    if (next === "pickup") {
-      setIsPincodeValid(null);
-      setPincode("");
-    }
   };
 
   return (

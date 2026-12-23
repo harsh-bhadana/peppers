@@ -61,6 +61,7 @@ export default function CartSidebar() {
               </h2>
               <button
                 onClick={() => setIsCartOpen(false)}
+                aria-label="Close cart"
                 className="p-2 text-white/50 hover:text-primary-red transition-colors"
               >
                 <X size={24} />
@@ -105,7 +106,8 @@ export default function CartSidebar() {
                   >
                     <button
                       onClick={() => removeFromCart(item.id)}
-                      className="absolute -top-2 -right-2 p-1.5 bg-zinc-900 border border-white/10 rounded-full text-white/50 hover:text-primary-red hover:border-primary-red opacity-0 group-hover:opacity-100 transition-all z-10"
+                      aria-label={`Remove ${item.name}`}
+                      className="absolute -top-2 -right-2 p-1.5 bg-zinc-900 border border-white/10 rounded-full text-white/50 hover:text-primary-red hover:border-primary-red opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-10"
                     >
                       <X size={14} />
                     </button>
@@ -134,6 +136,7 @@ export default function CartSidebar() {
                       <div className="flex items-center gap-3 mt-2">
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          aria-label={`Decrease quantity of ${item.name}`}
                           className="p-1 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
                         >
                           <Minus size={14} />
@@ -141,6 +144,7 @@ export default function CartSidebar() {
                         <span className="text-sm font-bold w-4 text-center">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          aria-label={`Increase quantity of ${item.name}`}
                           className="p-1 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
                         >
                           <Plus size={14} />
@@ -166,10 +170,24 @@ export default function CartSidebar() {
                   {etaLabel}
                 </motion.div>
 
-                {/* Total */}
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-bold uppercase tracking-widest text-white/60">Total</span>
-                  <span className="text-2xl font-black text-white">₹{cartTotal.toFixed(0)}</span>
+                {/* Total Breakdown */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center text-[11px] font-bold text-white/40">
+                    <span className="uppercase tracking-wider">Subtotal</span>
+                    <span>₹{cartTotal.toFixed(0)}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-[11px] font-bold text-white/40">
+                    <span className="uppercase tracking-wider">
+                      Est. GST (5%){mode === "delivery" ? " + Delivery ₹40" : ""}
+                    </span>
+                    <span>₹{(cartTotal * 0.05 + (mode === "delivery" ? 40 : 0)).toFixed(0)}</span>
+                  </div>
+                  <div className="flex justify-between items-center pt-1.5 border-t border-white/5">
+                    <span className="text-sm font-bold uppercase tracking-widest text-white/60">Est. Total</span>
+                    <span className="text-2xl font-black text-white">
+                      ₹{(cartTotal * 1.05 + (mode === "delivery" ? 40 : 0)).toFixed(0)}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Pincode warning */}
