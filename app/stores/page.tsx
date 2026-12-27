@@ -23,7 +23,6 @@ import {
   BRANCH_STATES,
   TOTAL_BRANCHES,
   TOTAL_STATES,
-  ALL_BRANCHES_MAP_QUERY,
   getBranchDirectionsUrl,
   getDistanceKm,
   formatDistance,
@@ -41,6 +40,7 @@ export default function StoresPage() {
   const [userCoords, setUserCoords] = useState<Coords | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [focusBranch, setFocusBranch] = useState<Branch | null>(null);
 
   const stateCounts = useMemo(() => {
     const counts: Record<string, number> = { All: TOTAL_BRANCHES };
@@ -253,9 +253,11 @@ export default function StoresPage() {
           </div>
 
           <GoogleStoresMap
-            query={ALL_BRANCHES_MAP_QUERY}
-            zoom={9}
-            title="All Pepper's Pizza store locations map"
+            branches={filteredBranches}
+            userCoords={userCoords}
+            nearestIds={nearestBranches.map((item) => item.branch.id)}
+            distanceMap={distanceMap}
+            focusBranch={focusBranch}
           />
         </section>
 
@@ -459,7 +461,24 @@ export default function StoresPage() {
                     return (
                       <div
                         key={branch.id}
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-zinc-950/75 p-4 text-left transition-all hover:border-primary-red/40 hover:bg-zinc-900/75"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => {
+                          setFocusBranch(branch);
+                          window.scrollTo({ top: 320, behavior: "smooth" });
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setFocusBranch(branch);
+                            window.scrollTo({ top: 320, behavior: "smooth" });
+                          }
+                        }}
+                        className={`group flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer ${
+                          focusBranch?.id === branch.id
+                            ? "border-primary-red bg-primary-red/15 shadow-[0_0_24px_rgba(255,59,48,0.18)]"
+                            : "border-white/10 bg-zinc-950/75 hover:border-primary-red/40 hover:bg-zinc-900/75"
+                        }`}
                       >
                         <div className="flex min-w-0 items-start gap-3">
                           <div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-primary-red group-hover:border-primary-red/40 transition-colors">
