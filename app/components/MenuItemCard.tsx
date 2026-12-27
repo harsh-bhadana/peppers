@@ -3,509 +3,323 @@
 import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { SlidersHorizontal } from "lucide-react";
+import {
+  SlidersHorizontal,
+  Flame,
+  Star,
+  Plus,
+  Minus,
+  Coffee,
+  UtensilsCrossed,
+  Croissant,
+  Droplets,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import CustomizationModal from "./CustomizationModal";
+import { useCart } from "../context/CartContext";
+import type { MenuItem } from "../data/menu";
 
-interface MenuItem {
-  id: string; // Changed to string for flexibility
-  name: string;
-  description?: string;
-  prices: {
-    small?: number;
-    medium?: number;
-    large?: number;
-    default?: number;
-  };
-  category: string;
-  subcategory?: string;
-  image: string;
-  isCustomizable?: boolean;
+function VegBadge() {
+  return (
+    <span
+      className="inline-flex h-4 w-4 items-center justify-center rounded-[4px] border border-green-500/80 bg-green-500/10 flex-shrink-0"
+      title="100% Vegetarian"
+      aria-label="Vegetarian"
+    >
+      <span className="h-2 w-2 rounded-full bg-green-500" />
+    </span>
+  );
 }
 
-export const menuItems: MenuItem[] = [
-  // --- Veg Pizza: Simply Veg ---
-  {
-    id: "p1",
-    name: "Cheese Pizza",
-    prices: { small: 105, medium: 219, large: 352 },
-    category: "Pizza",
-    subcategory: "Simply Veg",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p2",
-    name: "Cheese & Corn",
-    prices: { small: 105, medium: 219, large: 352 },
-    category: "Pizza",
-    subcategory: "Simply Veg",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  {
-    id: "p3",
-    name: "Cheese & Onion",
-    prices: { small: 105, medium: 219, large: 352 },
-    category: "Pizza",
-    subcategory: "Simply Veg",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  // --- Veg Pizza: Veg Delight ---
-  {
-    id: "p4",
-    name: "Double Cheese Pizza",
-    prices: { small: 142, medium: 265, large: 428 },
-    category: "Pizza",
-    subcategory: "Veg Delight",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  {
-    id: "p5",
-    name: "Garden Fresh",
-    prices: { small: 142, medium: 265, large: 428 },
-    category: "Pizza",
-    subcategory: "Veg Delight",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p6",
-    name: "Cheese & Paneer",
-    prices: { small: 142, medium: 265, large: 428 },
-    category: "Pizza",
-    subcategory: "Veg Delight",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  // --- Veg Pizza: Veg Treat ---
-  {
-    id: "p7",
-    name: "Farmfresh",
-    prices: { small: 190, medium: 343, large: 495 },
-    category: "Pizza",
-    subcategory: "Veg Treat",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p8",
-    name: "Country Feast",
-    prices: { small: 190, medium: 343, large: 495 },
-    category: "Pizza",
-    subcategory: "Veg Treat",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  {
-    id: "p9",
-    name: "Spicy Tango Pizza",
-    prices: { small: 190, medium: 343, large: 495 },
-    category: "Pizza",
-    subcategory: "Veg Treat",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p10",
-    name: "Wonder Pizza",
-    prices: { small: 190, medium: 343, large: 495 },
-    category: "Pizza",
-    subcategory: "Veg Treat",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  // --- Veg Pizza: Veg Special ---
-  {
-    id: "p11",
-    name: "Spicy Paneer",
-    prices: { small: 219, medium: 380, large: 505 },
-    category: "Pizza",
-    subcategory: "Veg Special",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p12",
-    name: "Three Peppers",
-    prices: { small: 219, medium: 380, large: 505 },
-    category: "Pizza",
-    subcategory: "Veg Special",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  {
-    id: "p13",
-    name: "Delicious Pizza",
-    prices: { small: 219, medium: 380, large: 505 },
-    category: "Pizza",
-    subcategory: "Veg Special",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p14",
-    name: "Veggie Lovers",
-    prices: { small: 219, medium: 380, large: 505 },
-    category: "Pizza",
-    subcategory: "Veg Special",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  {
-    id: "p15",
-    name: "Achari Pizza",
-    prices: { small: 219, medium: 380, large: 505 },
-    category: "Pizza",
-    subcategory: "Veg Special",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  // --- Veg Feast & Specials ---
-  {
-    id: "p16",
-    name: "Veg Feast Pizza",
-    prices: { small: 248, medium: 400, large: 562 },
-    category: "Pizza",
-    description: "Classic veg supreme with all toppings.",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  {
-    id: "p17",
-    name: "Cloud One Pizza",
-    prices: { small: 248, medium: 400, large: 562 },
-    category: "Pizza",
-    description: "Onion, Capsicum, Fresh Tomato, Jalapeno, Golden Corn, Paneer, Olive & Mushroom.",
-    image: "/assets/menu/pizza_menu_1.png",
-    isCustomizable: true
-  },
-  {
-    id: "p18",
-    name: "Chef's Veg Special Pizza",
-    prices: { small: 248, medium: 400, large: 562 },
-    category: "Pizza",
-    description: "Red Paprika, Capsicum, Mushroom, Jalapeno, Paneer, Grilled Mushroom.",
-    image: "/assets/menu/pizza_menu_3.png",
-    isCustomizable: true
-  },
-  // --- Single/Double Topping ---
-  {
-    id: "p19",
-    name: "Tomato Pizza",
-    prices: { default: 62 },
-    category: "Pizza",
-    subcategory: "Single Topping",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "p20",
-    name: "Onion Pizza",
-    prices: { default: 71 },
-    category: "Pizza",
-    subcategory: "Single Topping",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  {
-    id: "p21",
-    name: "Capsicum Pizza",
-    prices: { default: 76 },
-    category: "Pizza",
-    subcategory: "Single Topping",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "p22",
-    name: "Corn Pizza",
-    prices: { default: 76 },
-    category: "Pizza",
-    subcategory: "Single Topping",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  {
-    id: "p23",
-    name: "Onion & Capsicum",
-    prices: { default: 105 },
-    category: "Pizza",
-    subcategory: "Double Topping",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "p24",
-    name: "Tomato & Corn",
-    prices: { default: 105 },
-    category: "Pizza",
-    subcategory: "Double Topping",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  {
-    id: "p25",
-    name: "Jalapeno & Onion",
-    prices: { default: 105 },
-    category: "Pizza",
-    subcategory: "Double Topping",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "p26",
-    name: "Onion & Paneer",
-    prices: { default: 105 },
-    category: "Pizza",
-    subcategory: "Double Topping",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  // --- Burgers ---
-  {
-    id: "b1",
-    name: "Potato Crispy Burger",
-    prices: { default: 39 },
-    category: "Burgers",
-    image: "/assets/menu/potato_burger.png"
-  },
-  {
-    id: "b2",
-    name: "Cheese Burger",
-    prices: { default: 52 },
-    category: "Burgers",
-    image: "/assets/menu/burger_menu_3.png"
-  },
-  {
-    id: "b3",
-    name: "Veg Delight Burger",
-    prices: { default: 57 },
-    category: "Burgers",
-    image: "/assets/menu/burger_menu_3.png"
-  },
-  {
-    id: "b4",
-    name: "Achari Paneer Burger",
-    prices: { default: 67 },
-    category: "Burgers",
-    image: "/assets/menu/burger_menu_3.png"
-  },
-  {
-    id: "b5",
-    name: "Pepper's Spl. Burger",
-    prices: { default: 77 },
-    category: "Burgers",
-    image: "/assets/menu/burger_menu_3.png"
-  },
-  // --- Pasta ---
-  {
-    id: "pa1",
-    name: "Veg Red Pasta",
-    prices: { default: 95 },
-    category: "Pasta",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "pa2",
-    name: "Veg White Pasta",
-    prices: { default: 105 },
-    category: "Pasta",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "pa3",
-    name: "Mix Sauce Pasta",
-    prices: { default: 119 },
-    category: "Pasta",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  // --- Sides ---
-  {
-    id: "s1",
-    name: "Garlic Bread with Cheese Dip",
-    prices: { default: 109 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "s2",
-    name: "Stuffed Garlic Bread",
-    prices: { default: 129 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "s3",
-    name: "Veg Calzone Pocket",
-    prices: { default: 109 },
-    category: "Sides",
-    image: "/assets/menu/veg_calzone.png"
-  },
-  {
-    id: "s4",
-    name: "Zingy Parcel",
-    prices: { default: 39 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "s5",
-    name: "French Fries",
-    prices: { default: 59 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "s6",
-    name: "Peri-Peri French Fries",
-    prices: { default: 95 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "s7",
-    name: "Chocolava Cake",
-    prices: { default: 85 },
-    category: "Sides",
-    image: "/assets/menu/chocolava_cake.png"
-  },
-  {
-    id: "s8",
-    name: "Cheese Dip",
-    prices: { default: 30 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  {
-    id: "s9",
-    name: "Jalapeno Dip",
-    prices: { default: 20 },
-    category: "Sides",
-    image: "/assets/menu/side_menu_1.png"
-  },
-  // --- Combos ---
-  {
-    id: "c1",
-    name: "Combo-1",
-    prices: { default: 170 },
-    category: "Combos",
-    description: "Double Toppings Pizza with Extra Cheese + Cheese Burger + Cold Drinks (250ml)",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "c2",
-    name: "Combo-2",
-    prices: { default: 315 },
-    category: "Combos",
-    description: "2 Double Topping Pizza with Extra Cheese + 2 Cheese Burger + Cold Drinks (500ml)",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  {
-    id: "c3",
-    name: "Family Combo",
-    prices: { default: 560 },
-    category: "Combos",
-    description: "1 Medium Any Pizza + 1 Garlic Bread with Dip + 1 Parcel + 1 Chocolava Cake + Cold Drinks (500ml)",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "c4",
-    name: "Happy Family Combo",
-    prices: { default: 760 },
-    category: "Combos",
-    description: "2 Medium Any Pizza + 1 Garlic Bread with Dip + 1 Parcel + 1 Chocolava Cake + Cold Drinks (500ml)",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  {
-    id: "set1",
-    name: "Set of 4 (Single Topping)",
-    prices: { default: 270 },
-    category: "Combos",
-    description: "Small 4 PCs of Single Topping Pizza. Save ₹15/-",
-    image: "/assets/menu/pizza_menu_1.png"
-  },
-  {
-    id: "set2",
-    name: "Set of 4 (Double Topping)",
-    prices: { default: 399 },
-    category: "Combos",
-    description: "Small 4 PCs of Double Topping Pizza. Save ₹25/-",
-    image: "/assets/menu/pizza_menu_3.png"
-  },
-  // --- Drinks ---
-  {
-    id: "d1",
-    name: "Cold Coffee",
-    prices: { default: 99 },
-    category: "Drinks",
-    image: "/assets/menu/side_menu_1.png"
-  },
-];
+function ItemFallbackTile({ iconKind, category }: { iconKind?: MenuItem["iconKind"]; category: string }) {
+  const Icon =
+    iconKind === "coffee"
+      ? Coffee
+      : iconKind === "pasta"
+      ? UtensilsCrossed
+      : iconKind === "garlic-bread" || iconKind === "parcel"
+      ? Croissant
+      : iconKind === "dip"
+      ? Droplets
+      : Flame;
+
+  const accentClass =
+    iconKind === "coffee"
+      ? "from-amber-500/15 via-zinc-900 to-zinc-950 text-amber-300/80"
+      : iconKind === "dip"
+      ? "from-yellow-500/15 via-zinc-900 to-zinc-950 text-yellow-300/80"
+      : iconKind === "pasta"
+      ? "from-orange-500/15 via-zinc-900 to-zinc-950 text-orange-300/80"
+      : "from-primary-red/15 via-zinc-900 to-zinc-950 text-primary-red/80";
+
+  return (
+    <div
+      className={`flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br ${accentClass}`}
+    >
+      <Icon size={28} strokeWidth={1.75} />
+      <span className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40">
+        {category}
+      </span>
+    </div>
+  );
+}
+
+const SIZE_OPTIONS = [
+  { id: "small", shortLabel: "S", label: "Small" },
+  { id: "medium", shortLabel: "M", label: "Medium" },
+  { id: "large", shortLabel: "L", label: "Large" },
+] as const;
 
 export default function MenuItemCard({ item }: { item: MenuItem }) {
   const [showModal, setShowModal] = useState(false);
+  const { items: cartItems, addToCart, updateQuantity } = useCart();
 
-  // Get display price (lowest available or default)
-  const displayPrice = item.prices.default || item.prices.small;
+  const availableSizes = SIZE_OPTIONS.filter(
+    (s) => typeof item.prices[s.id] === "number"
+  );
+  const hasMultipleSizes = availableSizes.length > 1;
+
+  const [selectedSize, setSelectedSize] = useState<string>(
+    availableSizes[0]?.id ?? "default"
+  );
+
+  const activePrice =
+    hasMultipleSizes && selectedSize !== "default"
+      ? (item.prices[selectedSize as "small" | "medium" | "large"] ?? item.prices.default ?? 0)
+      : (item.prices.default ?? item.prices.small ?? 0);
+
+  // Quick-add fingerprint for simple non-customizable items
+  const quickAddId = `${item.id}-default||||`;
+  const quickCartEntry = !item.isCustomizable
+    ? cartItems.find((entry) => entry.id === quickAddId)
+    : undefined;
+
+  const handleQuickAdd = () => {
+    addToCart(
+      {
+        id: quickAddId,
+        menuItemId: item.id,
+        name: item.name,
+        price: activePrice,
+        image: item.image,
+        customizations: [],
+      },
+      1
+    );
+  };
 
   return (
     <>
-      <motion.div
+      <motion.article
         layout
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.9 }}
-        transition={{ duration: 0.4 }}
-        className="group relative overflow-hidden rounded-3xl border border-white/5 bg-zinc-900/50 backdrop-blur-xl transition-all duration-500 hover:border-primary-red/50 hover:shadow-2xl hover:shadow-primary-red/10 flex flex-col"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97 }}
+        transition={{ duration: 0.25 }}
+        className="group relative flex h-full justify-between gap-4 sm:gap-5 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 sm:p-5 backdrop-blur-md transition-all duration-300 hover:border-primary-red/40 hover:bg-zinc-900/70 hover:shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
       >
-        {/* Product Image */}
-        <div className="relative aspect-[4/3] overflow-hidden flex-shrink-0">
-          <Image
-            src={item.image}
-            alt={item.name}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-110"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-60 transition-opacity duration-500 group-hover:opacity-40" />
+        {/* Left: Rich Details */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Meta Badges Row */}
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <VegBadge />
 
-          {/* Category Tag */}
-          <div className="absolute top-4 left-4 flex flex-col gap-2 scale-90 origin-top-left">
-            <div className="bg-black/60 backdrop-blur-md border border-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white w-fit">
-              {item.category}
-            </div>
-            {item.subcategory && (
-              <div className="bg-primary-red/80 backdrop-blur-md border border-primary-red/20 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white w-fit">
-                {item.subcategory}
-              </div>
+            {item.bestseller && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                <Star size={10} className="fill-amber-300" />
+                Bestseller
+              </span>
+            )}
+
+            {item.spicy && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary-red/15 border border-primary-red/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-red">
+                <Flame size={10} />
+                Spicy
+              </span>
+            )}
+
+            {item.savings && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                <Sparkles size={10} />
+                {item.savings}
+              </span>
+            )}
+
+            {item.serves && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white/45">
+                <Users size={11} />
+                {item.serves}
+              </span>
             )}
           </div>
+
+          {/* Title */}
+          <h3
+            onClick={() => (item.isCustomizable ? setShowModal(true) : undefined)}
+            className={`text-lg sm:text-xl font-black tracking-tight text-white leading-snug transition-colors ${
+              item.isCustomizable ? "cursor-pointer group-hover:text-primary-red" : ""
+            }`}
+          >
+            {item.name}
+          </h3>
+
+          {/* Single-price display */}
+          {!hasMultipleSizes && (
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-lg font-black text-white">₹{activePrice}</span>
+              {item.subcategory && (
+                <span className="text-[11px] font-medium text-white/40">
+                  • {item.subcategory}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Description */}
+          <p className="mt-2 text-[13px] leading-relaxed text-zinc-400">
+            {item.description}
+          </p>
+
+          {/* Combo Includes Chips */}
+          {item.includes && item.includes.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Combo includes">
+              {item.includes.map((entry) => (
+                <li
+                  key={entry}
+                  className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-zinc-300"
+                >
+                  {entry}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* Size Selector with Upfront Prices */}
+          {hasMultipleSizes && (
+            <div className="mt-auto pt-4">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="radiogroup"
+                aria-label={`Select size for ${item.name}`}
+              >
+                {availableSizes.map((size) => {
+                  const price = item.prices[size.id]!;
+                  const isSelected = selectedSize === size.id;
+                  return (
+                    <button
+                      key={size.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => setSelectedSize(size.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-all ${
+                        isSelected
+                          ? "border-primary-red bg-primary-red/20 text-white shadow-[0_0_12px_rgba(255,59,48,0.2)]"
+                          : "border-white/10 bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white"
+                      }`}
+                    >
+                      <span className={isSelected ? "text-primary-red" : "text-white/40"}>
+                        {size.shortLabel}
+                      </span>
+                      <span>₹{price}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Customizable hint */}
+          {item.isCustomizable && (
+            <p className="mt-2.5 text-[10px] font-bold uppercase tracking-wider text-white/30">
+              Customisable • Crust, Cheese, Spice &amp; Toppings
+            </p>
+          )}
         </div>
 
-        {/* Content */}
-        <div className="p-8 flex flex-col flex-1">
-          <div className="flex flex-col flex-1">
-            <div className="flex items-start justify-between gap-4 mb-2">
-              <h3 className="text-2xl font-black uppercase tracking-tighter text-white group-hover:text-primary-red transition-colors line-clamp-1">
-                {item.name}
-              </h3>
-              <span className="text-xl font-black text-primary-red flex-shrink-0">
-                ₹{displayPrice}
-                {item.prices.small && <span className="text-[10px] ml-1 opacity-50">Onwards</span>}
-              </span>
-            </div>
-            <p className="text-xs text-white/50 leading-relaxed uppercase tracking-wider font-medium mb-8 line-clamp-3">
-              {item.description || "Freshly prepared with premium ingredients for the ultimate taste."}
-            </p>
+        {/* Right: Image / Fallback Tile + Action Button */}
+        <div className="relative flex w-28 sm:w-36 flex-shrink-0 flex-col items-center">
+          <div
+            onClick={() => setShowModal(true)}
+            className="relative aspect-square w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-zinc-900"
+          >
+            {item.image ? (
+              <Image
+                src={item.image}
+                alt={item.name}
+                fill
+                sizes="(max-width: 640px) 112px, 144px"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            ) : (
+              <ItemFallbackTile iconKind={item.iconKind} category={item.category} />
+            )}
           </div>
 
-          {/* Action Button */}
-          <button
-            onClick={() => setShowModal(true)}
-            className="mt-auto w-full flex items-center justify-center gap-2 bg-white text-black py-4 rounded-xl font-black uppercase text-xs tracking-[0.2em] transition-all hover:bg-primary-red hover:text-white group-hover:shadow-[0_0_20px_rgba(255,59,48,0.3)]"
-          >
-            <SlidersHorizontal size={14} />
-            {item.isCustomizable ? "Customise & Add" : "View & Add"}
-          </button>
-        </div>
-      </motion.div>
+          {/* Action button overlapping image bottom edge */}
+          <div className="-mt-4 z-10 w-[92%]">
+            {item.isCustomizable ? (
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-white py-2 px-2 text-[11px] font-black uppercase tracking-wider text-black shadow-lg transition-all hover:bg-primary-red hover:text-white"
+              >
+                <SlidersHorizontal size={12} />
+                Customise
+              </button>
+            ) : quickCartEntry ? (
+              <div className="flex w-full items-center justify-between rounded-xl bg-primary-red px-2 py-1.5 text-white shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => updateQuantity(quickAddId, quickCartEntry.quantity - 1)}
+                  aria-label={`Remove one ${item.name}`}
+                  className="rounded-md p-1 hover:bg-black/20 transition-colors"
+                >
+                  <Minus size={13} />
+                </button>
+                <span className="text-xs font-black">{quickCartEntry.quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => updateQuantity(quickAddId, quickCartEntry.quantity + 1)}
+                  aria-label={`Add one more ${item.name}`}
+                  className="rounded-md p-1 hover:bg-black/20 transition-colors"
+                >
+                  <Plus size={13} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleQuickAdd}
+                className="w-full flex items-center justify-center gap-1 rounded-xl bg-white py-2 px-2 text-[11px] font-black uppercase tracking-wider text-black shadow-lg transition-all hover:bg-primary-red hover:text-white"
+              >
+                <Plus size={13} />
+                Add
+              </button>
+            )}
+          </div>
 
-      {/* Customization Modal */}
+          {/* Optional subtle details link for quick-add items */}
+          {!item.isCustomizable && (
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="mt-2 text-[10px] font-semibold text-white/35 hover:text-white/70 transition-colors"
+            >
+              Details
+            </button>
+          )}
+        </div>
+      </motion.article>
+
+      {/* Customization / Details Modal */}
       {showModal && (
-        <CustomizationModal item={item} onClose={() => setShowModal(false)} />
+        <CustomizationModal
+          item={item}
+          initialSize={hasMultipleSizes ? selectedSize : undefined}
+          onClose={() => setShowModal(false)}
+        />
       )}
     </>
   );

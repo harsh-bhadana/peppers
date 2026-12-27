@@ -3,8 +3,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { X, Plus, Minus, ShoppingBag, Check } from "lucide-react";
+import { X, Plus, Minus, ShoppingBag, Check, Coffee, UtensilsCrossed, Croissant, Droplets, Flame } from "lucide-react";
 import { useCart, Customization } from "../context/CartContext";
+import type { MenuItem } from "../data/menu";
 
 // ─── Add-on definitions ───────────────────────────────────────────────────────
 
@@ -82,28 +83,32 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 // ─── Main Modal ───────────────────────────────────────────────────────────────
 
-interface MenuItemForModal {
-  id: string;
-  name: string;
-  description?: string;
-  prices: {
-    small?: number;
-    medium?: number;
-    large?: number;
-    default?: number;
-  };
-  category: string;
-  subcategory?: string;
-  image: string;
-  isCustomizable?: boolean;
+function ModalFallbackVisual({ iconKind }: { iconKind?: MenuItem["iconKind"] }) {
+  const Icon =
+    iconKind === "coffee"
+      ? Coffee
+      : iconKind === "pasta"
+      ? UtensilsCrossed
+      : iconKind === "garlic-bread" || iconKind === "parcel"
+      ? Croissant
+      : iconKind === "dip"
+      ? Droplets
+      : Flame;
+  return (
+    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-primary-red/20">
+      <Icon size={64} className="text-white/20" />
+    </div>
+  );
 }
 
 export default function CustomizationModal({
   item,
   onClose,
+  initialSize,
 }: {
-  item: MenuItemForModal;
+  item: MenuItem;
   onClose: () => void;
+  initialSize?: string;
 }) {
   const { addToCart } = useCart();
 
@@ -117,7 +122,12 @@ export default function CustomizationModal({
     return sizes;
   }, [item.prices]);
 
-  const [selectedSize, setSelectedSize] = useState(availableSizes[0]?.id || "default");
+  const validInitialSize =
+    initialSize && availableSizes.some((s) => s.id === initialSize)
+      ? initialSize
+      : availableSizes[0]?.id || "default";
+
+  const [selectedSize, setSelectedSize] = useState(validInitialSize);
   const [crust, setCrust] = useState("thin");
   const [cheese, setCheese] = useState("none");
   const [spice, setSpice] = useState("mild");
@@ -250,7 +260,11 @@ export default function CustomizationModal({
         >
           {/* Hero image */}
           <div className="relative h-52 flex-shrink-0">
-            <Image src={item.image} alt={item.name} fill className="object-cover" />
+            {item.image ? (
+              <Image src={item.image} alt={item.name} fill className="object-cover" />
+            ) : (
+              <ModalFallbackVisual iconKind={item.iconKind} />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
 
             <button
