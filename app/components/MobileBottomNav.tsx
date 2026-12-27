@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile quick navigation"
-      className="vt-bottom-nav fixed bottom-0 inset-x-0 z-50 md:hidden border-t border-white/10 bg-black/85 backdrop-blur-2xl pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 inset-x-0 z-50 md:hidden border-t border-white/10 bg-black/85 backdrop-blur-2xl pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-5 items-center h-16 px-2">
         {NAV_ITEMS.map(({ href, label, Icon }) => {

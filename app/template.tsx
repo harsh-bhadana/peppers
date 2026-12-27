@@ -1,19 +1,20 @@
 "use client";
 
-import { ViewTransition } from "react";
+import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <ViewTransition
+    <motion.div
       key={pathname}
-      enter="vt-page"
-      exit="vt-page"
-      default="none"
+      initial={{ opacity: 0.01, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      className="min-h-screen will-change-transform"
     >
-      <div className="min-h-screen">{children}</div>
-    </ViewTransition>
+      {children}
+    </motion.div>
   );
 }

@@ -85,25 +85,20 @@ export default function Header() {
       animate={isScrolled ? "scrolled" : "top"}
       variants={headerVariants}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="vt-header fixed top-0 z-50 h-20 w-full backdrop-blur-xl border-b flex items-center"
+      className="fixed top-0 z-50 h-20 w-full backdrop-blur-xl border-b flex items-center"
     >
       <div className="container mx-auto flex items-center justify-between px-6">
         {/* Logo */}
         <div className="flex-1">
-          <Link href="/" className="group flex items-center gap-2">
-            <motion.div
-              animate={{ scale: isScrolled ? 0.85 : 1 }}
-              className="origin-left transition-all duration-500"
-            >
-              <Image
-                src="/assets/shared/logo.png"
-                alt="Peppers Logo"
-                width={500}
-                height={180}
-                className="h-24 w-auto transition-all duration-500 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] scale-125 origin-left"
-                priority
-              />
-            </motion.div>
+          <Link href="/" className="group inline-flex items-center gap-2">
+            <Image
+              src="/assets/shared/logo.png"
+              alt="Peppers Logo"
+              width={500}
+              height={180}
+              className="h-14 sm:h-16 w-auto transition-transform duration-300 group-hover:drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] group-active:scale-95"
+              priority
+            />
           </Link>
         </div>
 
