@@ -253,11 +253,9 @@ export default function StoresPage() {
           </div>
 
           <GoogleStoresMap
-            branches={filteredBranches}
-            userCoords={userCoords}
-            nearestIds={nearestBranches.map((item) => item.branch.id)}
-            distanceMap={distanceMap}
-            focusBranch={focusBranch}
+            query="Peppers Pizza,Delhi,India"
+            zoom={10}
+            title="Pepper's Pizza branches on Google Maps"
           />
         </section>
 

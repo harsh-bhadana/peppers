@@ -1,21 +1,37 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { Loader2 } from "lucide-react";
-import type { BranchesLeafletMapProps } from "./BranchesLeafletMap";
+interface GoogleStoresMapProps {
+  query?: string;
+  zoom?: number;
+  title?: string;
+}
 
-const BranchesLeafletMap = dynamic(() => import("./BranchesLeafletMap"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-[380px] sm:h-[440px] lg:h-[480px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-zinc-950 text-white/50">
-      <Loader2 size={24} className="animate-spin text-primary-red" />
-      <span className="text-xs font-bold uppercase tracking-widest">
-        Loading interactive map...
-      </span>
-    </div>
-  ),
-});
+export default function GoogleStoresMap({
+  query = "Peppers Pizza,Delhi,India",
+  zoom = 10,
+  title = "Peppers Pizza store locations map",
+}: GoogleStoresMapProps) {
+  const src = `https://maps.google.com/maps?width=100%25&height=600&hl=en&q=${encodeURIComponent(
+    query
+  )}&t=&z=${zoom}&ie=UTF8&iwloc=B&output=embed`;
 
-export default function GoogleStoresMap(props: BranchesLeafletMapProps) {
-  return <BranchesLeafletMap {...props} />;
+  return (
+    <section className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-2xl">
+      <div className="h-[380px] sm:h-[440px] lg:h-[480px] w-full relative overflow-hidden">
+        <iframe
+          key={src}
+          title={title}
+          width="100%"
+          height="100%"
+          frameBorder="0"
+          scrolling="no"
+          marginHeight={0}
+          marginWidth={0}
+          src={src}
+          loading="lazy"
+          className="border-0 w-full h-full"
+        ></iframe>
+      </div>
+    </section>
+  );
 }
