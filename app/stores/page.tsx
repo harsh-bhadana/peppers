@@ -217,11 +217,25 @@ export default function StoresPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary-red">
-                Live Network Map
+                {focusBranch ? "Focused Branch" : "Live Network Map"}
               </p>
-              <h2 className="mt-1 text-2xl font-black tracking-tight text-white">
-                All {TOTAL_BRANCHES} Pepper&apos;s Pizza Outlets
-              </h2>
+              <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                <h2 className="text-2xl font-black tracking-tight text-white">
+                  {focusBranch
+                    ? `${focusBranch.name}, ${focusBranch.state}`
+                    : `All ${TOTAL_BRANCHES} Pepper's Pizza Outlets`}
+                </h2>
+                {focusBranch && (
+                  <button
+                    type="button"
+                    onClick={() => setFocusBranch(null)}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-white/80 hover:border-primary-red hover:bg-primary-red hover:text-white transition-colors"
+                  >
+                    <RotateCcw size={11} />
+                    Show All
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
