@@ -8,6 +8,7 @@ import { useState } from "react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import SocialIconWithPreview from "./SocialIconWithPreview";
 import { useCart } from "../context/CartContext";
+import Portal from "./Portal";
 
 const XIcon = ({ size = 20 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -230,67 +231,77 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial="closed"
-            animate="open"
-            exit="closed"
-            variants={menuVariants}
-            style={{ perspective: "1000px" }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-3xl md:hidden overflow-hidden"
-          >
-            <div className="flex flex-col h-full justify-center px-10">
-              <nav>
-                <ul className="flex flex-col gap-6">
-                  {navLinks.map((link) => {
-                    const isActive = pathname === link.href;
-                    return (
-                      <motion.li 
-                        key={link.href}
-                        variants={linkVariants}
-                      >
-                        <Link 
-                          href={link.href}
-                          onClick={() => setIsMenuOpen(false)}
-                          className={`text-5xl font-black uppercase tracking-tighter transition-all ${
-                            isActive ? "text-primary-red" : "text-white hover:text-primary-red"
-                          }`}
+      {/* Mobile Menu Overlay (Portaled out of header backdrop-filter block) */}
+      <Portal>
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial="closed"
+              animate="open"
+              exit="closed"
+              variants={menuVariants}
+              className="fixed inset-0 z-[120] bg-black/95 backdrop-blur-3xl md:hidden overflow-y-auto"
+            >
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="fixed top-6 right-6 z-[130] p-2.5 rounded-full border border-white/15 bg-white/5 text-white hover:bg-primary-red hover:border-primary-red transition-colors"
+              >
+                <X size={24} />
+              </button>
+
+              <div className="flex flex-col min-h-full justify-center px-10 py-24">
+                <nav aria-label="Mobile full navigation">
+                  <ul className="flex flex-col gap-6">
+                    {navLinks.map((link) => {
+                      const isActive = pathname === link.href;
+                      return (
+                        <motion.li
+                          key={link.href}
+                          variants={linkVariants}
                         >
-                          {link.name}
-                        </Link>
-                      </motion.li>
-                    );
-                  })}
-                </ul>
-              </nav>
+                          <Link
+                            href={link.href}
+                            onClick={() => setIsMenuOpen(false)}
+                            className={`text-5xl font-black uppercase tracking-tighter transition-all ${
+                              isActive ? "text-primary-red" : "text-white hover:text-primary-red"
+                            }`}
+                          >
+                            {link.name}
+                          </Link>
+                        </motion.li>
+                      );
+                    })}
+                  </ul>
+                </nav>
 
-              <motion.div
-                variants={linkVariants}
-                className="mt-16"
-              >
-                <Link
-                  href="/menu"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block w-full text-center py-5 bg-primary-red text-white text-sm font-black tracking-widest uppercase hover:bg-white hover:text-black transition-colors duration-500 rounded-xl"
+                <motion.div
+                  variants={linkVariants}
+                  className="mt-14"
                 >
-                  Start Your Order
-                </Link>
-              </motion.div>
+                  <Link
+                    href="/menu"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="block w-full text-center py-4 bg-primary-red text-white text-sm font-black tracking-widest uppercase hover:bg-white hover:text-black transition-colors duration-300 rounded-xl"
+                  >
+                    Start Your Order
+                  </Link>
+                </motion.div>
 
-              <motion.div 
-                variants={linkVariants}
-                className="mt-16 flex gap-10 items-center justify-center"
-              >
-                <a href="#" className="text-white/40 hover:text-[#E4405F] transition-colors"><Instagram size={28} /></a>
-                <a href="#" className="text-white/40 hover:text-white transition-colors"><XIcon size={24} /></a>
-                <a href="#" className="text-white/40 hover:text-[#1877F2] transition-colors"><Facebook size={28} /></a>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <motion.div
+                  variants={linkVariants}
+                  className="mt-12 flex gap-10 items-center justify-center"
+                >
+                  <a href="#" aria-label="Instagram" className="text-white/40 hover:text-[#E4405F] transition-colors"><Instagram size={28} /></a>
+                  <a href="#" aria-label="X" className="text-white/40 hover:text-white transition-colors"><XIcon size={24} /></a>
+                  <a href="#" aria-label="Facebook" className="text-white/40 hover:text-[#1877F2] transition-colors"><Facebook size={28} /></a>
+                </motion.div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Portal>
     </motion.header>
   );
 }

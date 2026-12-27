@@ -105,7 +105,8 @@ export default function MenuItemCard({ item }: { item: MenuItem }) {
         image: item.image,
         customizations: [],
       },
-      1
+      1,
+      false
     );
   };
 

@@ -49,6 +49,7 @@ const infoItems = [
     hoverIcon: <Pizza className="w-6 h-6" />,
     label: "Email Us",
     value: "alliance@peppers.pizza",
+    href: "mailto:alliance@peppers.pizza",
     sub: "Direct line to the kitchen",
     color: "text-primary-red"
   },
@@ -57,6 +58,7 @@ const infoItems = [
     hoverIcon: <BurgerIcon className="w-6 h-6" />,
     label: "Call Us",
     value: "+91 98765 43210",
+    href: "tel:+919876543210",
     sub: "Hotline for the hungry",
     color: "text-blue-500"
   },
@@ -64,7 +66,7 @@ const infoItems = [
     icon: <MapPin className="w-6 h-6" />,
     hoverIcon: <FriesIcon className="w-6 h-6" />,
     label: "Main Office",
-    value: "Chapraula, Ghaziabad",
+    value: "Chhapraula, Ghaziabad",
     sub: "The Heart of the Kingdom",
     color: "text-green-500"
   },
@@ -87,76 +89,104 @@ export default function ContactInfo() {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     checkMobile();
-    window.addEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
 
     let interval: NodeJS.Timeout;
     if (window.innerWidth < 768) {
       interval = setInterval(() => {
-        setIsMobileLoop(prev => !prev);
-      }, 3000); // Toggle every 3 seconds
+        setIsMobileLoop((prev) => !prev);
+      }, 3000);
     }
 
     return () => {
-      window.removeEventListener('resize', checkMobile);
+      window.removeEventListener("resize", checkMobile);
       if (interval) clearInterval(interval);
     };
   }, []);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {infoItems.map((item, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          onMouseEnter={() => setHoveredIndex(i)}
-          onMouseLeave={() => setHoveredIndex(null)}
-          transition={{ delay: i * 0.1 }}
-          className="relative flex flex-col p-8 rounded-3xl border border-white/5 bg-zinc-900/50 backdrop-blur-xl transition-all hover:border-primary-red/30 group overflow-hidden cursor-pointer"
-        >
-          {/* Background Glow */}
-          <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-10 blur-3xl transition-all group-hover:opacity-20 ${item.color.replace('text-', 'bg-')}`} />
-          
-          <div className={`${item.color} mb-6 relative h-6 w-6`}>
-            <AnimatePresence mode="wait">
-              {(hoveredIndex === i || (isMobile && isMobileLoop)) ? (
-                <motion.div
-                  key="alternate"
-                  initial={{ opacity: 0, scale: 0.5, rotate: -45 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.5, rotate: 45 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {item.hoverIcon}
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="default"
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.5 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {item.icon}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          
-          <div className="text-xs font-black uppercase tracking-[0.2em] text-white/40 mb-2">{item.label}</div>
-          <div className="text-xl font-black text-white tracking-tight mb-2 group-hover:text-primary-red transition-colors">
-            {item.value}
-          </div>
-          <div className="text-[10px] font-bold uppercase tracking-widest text-white/20">
-            {item.sub}
-          </div>
+      {infoItems.map((item, i) => {
+        const cardContent = (
+          <>
+            {/* Background Glow */}
+            <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-10 blur-3xl transition-all group-hover:opacity-20 ${item.color.replace("text-", "bg-")}`} />
 
-          {/* Decorative Corner */}
-          <div className="absolute top-0 right-0 h-4 w-4 border-t border-r border-white/10 rounded-tr-3xl group-hover:border-primary-red/50 transition-colors" />
-        </motion.div>
-      ))}
+            <div className={`${item.color} mb-6 relative h-6 w-6`}>
+              <AnimatePresence mode="wait">
+                {(hoveredIndex === i || (isMobile && isMobileLoop)) ? (
+                  <motion.div
+                    key="alternate"
+                    initial={{ opacity: 0, scale: 0.5, rotate: -45 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    exit={{ opacity: 0, scale: 0.5, rotate: 45 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {item.hoverIcon}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="default"
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {item.icon}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="text-xs font-black uppercase tracking-[0.2em] text-white/40 mb-2">
+              {item.label}
+            </div>
+            <div className="text-base sm:text-lg font-black text-white tracking-tight mb-2 group-hover:text-primary-red transition-colors break-words">
+              {item.value}
+            </div>
+            <div className="text-[10px] font-bold uppercase tracking-widest text-white/25">
+              {item.sub}
+            </div>
+
+            {/* Decorative Corner */}
+            <div className="absolute top-0 right-0 h-4 w-4 border-t border-r border-white/10 rounded-tr-3xl group-hover:border-primary-red/50 transition-colors" />
+          </>
+        );
+
+        const sharedClass =
+          "relative flex flex-col p-6 sm:p-7 rounded-3xl border border-white/5 bg-zinc-900/50 backdrop-blur-xl transition-all hover:border-primary-red/30 group overflow-hidden";
+
+        return item.href ? (
+          <motion.a
+            key={i}
+            href={item.href}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            onMouseEnter={() => setHoveredIndex(i)}
+            onMouseLeave={() => setHoveredIndex(null)}
+            transition={{ delay: i * 0.05, duration: 0.3 }}
+            className={`${sharedClass} cursor-pointer`}
+          >
+            {cardContent}
+          </motion.a>
+        ) : (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            onMouseEnter={() => setHoveredIndex(i)}
+            onMouseLeave={() => setHoveredIndex(null)}
+            transition={{ delay: i * 0.05, duration: 0.3 }}
+            className={sharedClass}
+          >
+            {cardContent}
+          </motion.div>
+        );
+      })}
     </div>
   );
 }

@@ -24,7 +24,11 @@ type CartState = {
 
 type CartContextType = {
   items: CartItem[];
-  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  addToCart: (
+    item: Omit<CartItem, "quantity">,
+    quantity?: number,
+    openCart?: boolean
+  ) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   isCartOpen: boolean;
@@ -122,7 +126,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartState((prev) => ({ ...prev, isCartOpen: isOpen }));
   };
 
-  const addToCart = (newItem: Omit<CartItem, "quantity">, quantity = 1) => {
+  const addToCart = (
+    newItem: Omit<CartItem, "quantity">,
+    quantity = 1,
+    openCart = true
+  ) => {
     const qty = Math.max(1, quantity);
     setCartState((prev) => {
       const existingItem = prev.items.find((item) => item.id === newItem.id);
@@ -133,7 +141,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               : item
           )
         : [...prev.items, { ...newItem, quantity: qty }];
-      return { items, isCartOpen: true };
+      return { items, isCartOpen: openCart ? true : prev.isCartOpen };
     }, true);
   };
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle, Loader2, Smartphone, ShieldCheck } from "lucide-react";
+import Portal from "./Portal";
 
 interface UPIDialogProps {
   isOpen: boolean;
@@ -70,8 +71,9 @@ function UPIDialogContent({
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <Portal>
+      <AnimatePresence>
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -268,5 +270,6 @@ function UPIDialogContent({
         </motion.div>
       </div>
     </AnimatePresence>
+    </Portal>
   );
 }

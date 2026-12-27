@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useDelivery, type OrderStage } from "../context/DeliveryContext";
 import type { CartItem } from "../context/CartContext";
+import Portal from "../components/Portal";
 
 type ActiveOrderStage = Exclude<OrderStage, null>;
 
@@ -602,9 +603,10 @@ export default function OrderTrackerPage() {
       </div>
 
       {/* Dynamic Review Modal Overlay */}
-      <AnimatePresence>
-        {showReviewModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <Portal>
+        <AnimatePresence>
+          {showReviewModal && (
+            <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -749,6 +751,7 @@ export default function OrderTrackerPage() {
           </div>
         )}
       </AnimatePresence>
+      </Portal>
     </main>
   );
 }

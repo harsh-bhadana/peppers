@@ -6,6 +6,7 @@ import Image from "next/image";
 import { X, Plus, Minus, ShoppingBag, Check, Coffee, UtensilsCrossed, Croissant, Droplets, Flame } from "lucide-react";
 import { useCart, Customization } from "../context/CartContext";
 import type { MenuItem } from "../data/menu";
+import Portal from "./Portal";
 
 // ─── Add-on definitions ───────────────────────────────────────────────────────
 
@@ -237,14 +238,15 @@ export default function CustomizationModal({
   };
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[80] flex items-end md:items-center justify-center p-4"
-        onClick={onClose}
-      >
+    <Portal>
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[110] flex items-end md:items-center justify-center p-4"
+          onClick={onClose}
+        >
         <div className="absolute inset-0 bg-black/80 backdrop-blur-md" />
 
         <motion.div
@@ -431,5 +433,6 @@ export default function CustomizationModal({
         </motion.div>
       </motion.div>
     </AnimatePresence>
+    </Portal>
   );
 }

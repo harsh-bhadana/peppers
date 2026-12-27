@@ -24,6 +24,7 @@ import {
   TOTAL_BRANCHES,
   TOTAL_STATES,
   getBranchDirectionsUrl,
+  getBranchMapQuery,
   getDistanceKm,
   formatDistance,
   type Branch,
@@ -253,9 +254,13 @@ export default function StoresPage() {
           </div>
 
           <GoogleStoresMap
-            query="Peppers Pizza,Delhi,India"
-            zoom={10}
-            title="Pepper's Pizza branches on Google Maps"
+            query={focusBranch ? getBranchMapQuery(focusBranch) : "Peppers Pizza,Delhi,India"}
+            zoom={focusBranch ? 14 : 10}
+            title={
+              focusBranch
+                ? `Google Maps location for Pepper's Pizza ${focusBranch.name}`
+                : "Pepper's Pizza branches on Google Maps"
+            }
           />
         </section>
 
@@ -367,7 +372,7 @@ export default function StoresPage() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search city, area, or state (e.g. Meerut, Noida, Faridabad)..."
+              placeholder="Search city, area, or state..."
               aria-label="Search branches"
               className="w-full rounded-2xl border border-white/10 bg-zinc-950/90 py-3 pl-11 pr-10 text-sm font-medium text-white placeholder:text-white/30 outline-none transition-colors focus:border-primary-red/60"
             />

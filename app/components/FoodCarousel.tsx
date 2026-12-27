@@ -3,10 +3,10 @@
 import Image from "next/image";
 
 const pizzaImages = [
-  "/assets/menu/pizza_1.png",
+  "/assets/menu/pizza_2.png",
   "/assets/menu/pizza_2.png",
   "/assets/menu/pizza_3.png",
-  "/assets/menu/pizza_1.png",
+  "/assets/menu/pizza_2.png",
   "/assets/menu/pizza_2.png",
 ];
 

@@ -28,36 +28,36 @@ export default function Home() {
         {/* Content */}
         <div className="relative z-10 flex flex-col items-center justify-center px-6 text-center">
           <motion.h1
-            initial={{ opacity: 0, y: 30, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0.9, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="text-6xl font-black tracking-tighter uppercase sm:text-8xl md:text-9xl text-white hover:text-primary-red transition-colors duration-500 cursor-default select-none"
           >
-            pepper&apos;s PizzA
+            Pepper&apos;s Pizza
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0.9, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 1 }}
-            className="mt-4 text-lg font-medium tracking-[0.3em] uppercase text-white/80 animate-pulse"
+            transition={{ duration: 0.6 }}
+            className="mt-4 text-lg font-medium tracking-[0.3em] uppercase text-white/80"
           >
             A Brothers Alliance
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 1, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.8 }}
+            transition={{ duration: 0.5 }}
             className="mt-10 flex flex-wrap items-center justify-center gap-4"
           >
             <Link
               href="/menu"
-              className="px-8 py-4 rounded-xl bg-primary-red text-white text-xs font-black uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-colors duration-300 shadow-[0_10px_30px_rgba(255,59,48,0.3)]"
+              className="px-8 py-4 rounded-xl bg-primary-red text-white text-xs font-black uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-colors duration-300 shadow-[0_10px_30px_rgba(255,59,48,0.3)] active:scale-95"
             >
               Order Now
             </Link>
             <Link
               href="/stores"
-              className="px-8 py-4 rounded-xl border border-white/25 bg-black/30 backdrop-blur-md text-white text-xs font-black uppercase tracking-[0.25em] hover:border-white hover:bg-white/10 transition-colors duration-300"
+              className="px-8 py-4 rounded-xl border border-white/25 bg-black/30 backdrop-blur-md text-white text-xs font-black uppercase tracking-[0.25em] hover:border-white hover:bg-white/10 transition-colors duration-300 active:scale-95"
             >
               Find a Store
             </Link>

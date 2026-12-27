@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import AboutMotto from "../components/AboutMotto";
 import AboutMilestones from "../components/AboutMilestones";
@@ -7,7 +8,7 @@ import AboutTeam from "../components/AboutTeam";
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-black pt-40 pb-32 px-6 md:px-12 overflow-x-hidden">
+    <main className="min-h-screen bg-black pt-40 pb-24 px-6 md:px-12 overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Header Section (Menu Style) */}
         <header className="mb-24 text-center">
@@ -51,12 +52,21 @@ export default function AboutPage() {
           {/* Team Section */}
           <AboutTeam />
 
-          {/* Footer Accent */}
-          <footer className="mt-32 text-center border-t border-white/5 pt-12">
-            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/20">
-              Peppers Pizza Alliance Kingdom © 2026
-            </p>
-          </footer>
+          {/* Customer CTAs */}
+          <div className="mt-24 flex flex-wrap items-center justify-center gap-4 border-t border-white/10 pt-14">
+            <Link
+              href="/menu"
+              className="px-8 py-4 rounded-xl bg-primary-red text-white text-xs font-black uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-colors duration-300"
+            >
+              Explore Menu
+            </Link>
+            <Link
+              href="/stores"
+              className="px-8 py-4 rounded-xl border border-white/20 text-white text-xs font-black uppercase tracking-[0.25em] hover:border-white hover:bg-white/10 transition-colors duration-300"
+            >
+              Find a Branch
+            </Link>
+          </div>
         </motion.div>
       </div>
     </main>

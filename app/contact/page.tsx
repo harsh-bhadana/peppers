@@ -68,13 +68,6 @@ export default function ContactPage() {
             
             <OfficeMap />
           </section>
-
-          {/* Footer Accent */}
-          <footer className="mt-32 text-center border-t border-white/5 pt-12">
-            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/20">
-              Peppers Pizza Alliance Kingdom © 2026
-            </p>
-          </footer>
         </motion.div>
       </div>
     </main>
