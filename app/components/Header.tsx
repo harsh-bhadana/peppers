@@ -41,17 +41,14 @@ export default function Header() {
   ];
 
   const headerVariants = {
-    top: { 
-      height: "96px", 
-      backgroundColor: "rgba(0, 0, 0, 0)",
-      borderColor: "rgba(255, 255, 255, 0)"
+    top: {
+      backgroundColor: "rgba(0, 0, 0, 0.35)",
+      borderColor: "rgba(255, 255, 255, 0.06)",
     },
-    scrolled: { 
-      height: "72px", 
-      backgroundColor: "rgba(0, 0, 0, 0.4)",
-      borderColor: "rgba(255, 255, 255, 0.05)",
-      backdropFilter: "blur(20px)"
-    }
+    scrolled: {
+      backgroundColor: "rgba(0, 0, 0, 0.85)",
+      borderColor: "rgba(255, 255, 255, 0.12)",
+    },
   };
 
   const menuVariants = {
@@ -83,11 +80,12 @@ export default function Header() {
   };
 
   return (
-    <motion.header 
-      initial="top"
+    <motion.header
+      initial={false}
       animate={isScrolled ? "scrolled" : "top"}
       variants={headerVariants}
-      className="vt-header fixed top-0 z-50 w-full transition-colors duration-500 border-b flex items-center"
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="vt-header fixed top-0 z-50 h-20 w-full backdrop-blur-xl border-b flex items-center"
     >
       <div className="container mx-auto flex items-center justify-between px-6">
         {/* Logo */}
@@ -110,40 +108,54 @@ export default function Header() {
         </div>
 
         {/* Navigation - Desktop */}
-        <nav className="hidden flex-1 justify-center md:flex relative">
-          <ul className="flex items-center gap-2 text-[10px] font-black tracking-[0.2em] uppercase relative">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden flex-1 justify-center md:flex relative"
+        >
+          <ul className="flex items-center gap-1 rounded-full border border-white/10 bg-black/50 p-1 backdrop-blur-xl text-[11px] font-black tracking-[0.16em] uppercase relative">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               const isHovered = hoveredLink === link.href;
 
               return (
-                <li 
-                  key={link.href} 
-                  className="relative px-4 py-2"
+                <li
+                  key={link.href}
+                  className="relative"
                   onMouseEnter={() => setHoveredLink(link.href)}
                   onMouseLeave={() => setHoveredLink(null)}
                 >
-                  <Link 
-                    href={link.href} 
-                    className={`relative z-10 transition-colors duration-500 ${
-                      isActive ? "text-primary-red" : "text-white/60 hover:text-white"
+                  <Link
+                    href={link.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`relative z-10 flex items-center justify-center rounded-full px-4 py-2 transition-all duration-200 active:scale-95 whitespace-nowrap ${
+                      isActive
+                        ? "text-white"
+                        : isHovered
+                        ? "text-white"
+                        : "text-white/60"
                     }`}
                   >
                     {link.name}
                   </Link>
 
-                  {/* Sliding Pill Indicator */}
+                  {/* Smooth Gliding Active Indicator */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 z-0 rounded-full bg-primary-red shadow-[0_0_18px_rgba(255,59,48,0.45)]"
+                    />
+                  )}
+
+                  {/* Separate Hover Highlight (doesn't interrupt active pill glide) */}
                   <AnimatePresence>
-                    {(isHovered || (isActive && !hoveredLink)) && (
-                      <motion.div
-                        layoutId="nav-pill"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
-                        className={`absolute inset-0 z-0 rounded-full ${
-                          isActive && !hoveredLink ? "bg-primary-red/10 border border-primary-red/20 shadow-[0_0_15px_rgba(255,59,48,0.1)]" : "bg-white/5 border border-white/5"
-                        }`}
+                    {isHovered && !isActive && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.16 }}
+                        className="absolute inset-0 z-0 rounded-full bg-white/10"
                       />
                     )}
                   </AnimatePresence>
