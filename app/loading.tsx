@@ -4,38 +4,30 @@ import { motion } from "framer-motion";
 
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black">
-      <div className="flex flex-col items-center gap-6">
-        <motion.div
-           initial={{ opacity: 0, scale: 0.8 }}
-           animate={{ opacity: 1, scale: 1 }}
-           transition={{ 
-             duration: 0.8, 
-             repeat: Infinity, 
-             repeatType: "reverse", 
-             ease: "easeInOut" 
-           }}
-           className="relative flex items-center justify-center font-black"
-        >
-          <span className="text-6xl md:text-8xl text-white tracking-tighter uppercase">
-            Pizz<span className="text-primary-red">A</span>
-          </span>
-        </motion.div>
-        
-        <motion.div 
-          initial={{ width: 0 }}
-          animate={{ width: "100%" }}
-          transition={{ 
-            duration: 1.5, 
-            repeat: Infinity, 
-            ease: "circInOut" 
-          }}
-          className="h-[2px] bg-primary-red/50 w-full"
-        />
-        
-        <p className="text-[10px] font-black uppercase tracking-[0.5em] text-white/50 animate-pulse">
-          Establishing Alliance...
-        </p>
+    <div className="min-h-screen bg-black pt-32 px-6 md:px-10" aria-busy="true" aria-label="Loading page">
+      {/* Top hairline progress bar */}
+      <motion.div
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "left" }}
+        className="fixed top-0 inset-x-0 z-[90] h-[2px] bg-gradient-to-r from-primary-red via-red-400 to-primary-red"
+      />
+
+      {/* Lightweight dark skeleton matching app chrome */}
+      <div className="mx-auto max-w-6xl space-y-8 animate-pulse">
+        <div className="space-y-3 text-center flex flex-col items-center">
+          <div className="h-3 w-32 rounded-full bg-white/10" />
+          <div className="h-12 w-64 sm:w-96 rounded-2xl bg-white/10" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-36 rounded-2xl border border-white/5 bg-zinc-950/80"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

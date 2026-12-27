@@ -12,23 +12,23 @@ export default function ContactPage() {
         {/* Header Section (Menu Style) */}
         <header className="mb-24 text-center">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="inline-block"
           >
-            <motion.h2 
-              initial={{ opacity: 0, y: 10 }}
+            <motion.h2
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
+              transition={{ delay: 0.05, duration: 0.35 }}
               className="text-xs font-black uppercase tracking-[0.5em] text-primary-red mb-4"
             >
               Establish Connection
             </motion.h2>
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
+            <motion.h1
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 1 }}
+              transition={{ duration: 0.4 }}
               className="text-6xl md:text-9xl font-black uppercase tracking-tighter text-white"
             >
               Contact <span className="text-primary-red">Us</span>
@@ -38,9 +38,9 @@ export default function ContactPage() {
 
         {/* Content Reveal Container */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 1, ease: "easeOut" }}
+          transition={{ delay: 0.12, duration: 0.4, ease: "easeOut" }}
         >
           {/* Content Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-32 items-stretch">

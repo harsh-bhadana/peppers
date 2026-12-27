@@ -87,7 +87,7 @@ export default function Header() {
       initial="top"
       animate={isScrolled ? "scrolled" : "top"}
       variants={headerVariants}
-      className="fixed top-0 z-50 w-full transition-colors duration-500 border-b flex items-center"
+      className="vt-header fixed top-0 z-50 w-full transition-colors duration-500 border-b flex items-center"
     >
       <div className="container mx-auto flex items-center justify-between px-6">
         {/* Logo */}

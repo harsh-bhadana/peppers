@@ -23,6 +23,7 @@ import { DeliveryProvider } from "./context/DeliveryContext";
 import CartSidebar from "./components/CartSidebar";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import MobileBottomNav from "./components/MobileBottomNav";
 
 export default function RootLayout({
   children,
@@ -32,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${oswald.variable} ${inter.variable} font-sans antialiased bg-black text-white`}
+        className={`${oswald.variable} ${inter.variable} font-sans antialiased bg-black text-white pb-20 md:pb-0`}
       >
         <DeliveryProvider>
           <CartProvider>
@@ -40,6 +41,7 @@ export default function RootLayout({
             <CartSidebar />
             {children}
             <Footer />
+            <MobileBottomNav />
           </CartProvider>
         </DeliveryProvider>
       </body>
